@@ -1,50 +1,340 @@
 <script setup>
-import { useResume } from '../useResume'
-const { resume, reset, addExperience, addEducation } = useResume()
+import { reactive } from 'vue'
+import { sample } from '../store'
+import Icon from './Icon.vue'
+
+const props = defineProps({ resume: Object })
+const r = props.resume
+
+// Collapsible sections keep the editor clean and easy to navigate.
+const open = reactive({
+  personal: true,
+  experience: true,
+  education: false,
+  skills: false,
+  languages: false,
+  awards: false,
+  references: false,
+  hobbies: false,
+})
+const toggle = key => { open[key] = !open[key] }
+
+const add = (key, item) => r[key].push(item)
+const del = (key, i) => r[key].splice(i, 1)
+const fillSample = () => { if (confirm("Replace this resume's content with sample data?")) Object.assign(r, sample()) }
+
+// Downscale uploaded photo so it stays small in localStorage.
+function onPhoto(e) {
+  const file = e.target.files?.[0]
+  if (!file) return
+  const img = new Image()
+  img.onload = () => {
+    const max = 400, s = Math.min(1, max / Math.max(img.width, img.height))
+    const c = document.createElement('canvas')
+    c.width = Math.round(img.width * s); c.height = Math.round(img.height * s)
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
+    r.photo = c.toDataURL('image/jpeg', 0.85)
+    URL.revokeObjectURL(img.src)
+  }
+  img.src = URL.createObjectURL(file)
+  e.target.value = ''
+}
 </script>
 
 <template>
   <form class="form" @submit.prevent>
-    <h2>Personal Info</h2>
-    <label>Full name <input v-model="resume.fullName" /></label>
-    <label>Job title <input v-model="resume.title" /></label>
-    <div class="row">
-      <label>Email <input v-model="resume.email" type="email" /></label>
-      <label>Phone <input v-model="resume.phone" /></label>
-    </div>
-    <label>Address <input v-model="resume.address" /></label>
-    <label>Summary <textarea v-model="resume.summary" rows="3" /></label>
-
-    <h2>Experience</h2>
-    <div v-for="(e, i) in resume.experience" :key="i" class="card">
-      <div class="row">
-        <label>Company <input v-model="e.company" /></label>
-        <label>Role <input v-model="e.role" /></label>
+    <!-- Personal Info -->
+    <div class="sec">
+      <button type="button" class="sec-head" @click="toggle('personal')">
+        <span class="sec-title"><Icon name="user" size="15" /> Personal Info</span>
+        <Icon name="chevron" size="16" class="chev" :class="{ open: open.personal }" />
+      </button>
+      <div v-show="open.personal" class="sec-body">
+        <div class="photo-row">
+          <div class="avatar" :style="r.photo ? { backgroundImage: `url(${r.photo})` } : null">
+            <Icon v-if="!r.photo" name="camera" size="22" />
+          </div>
+          <div class="photo-actions">
+            <label class="upload">Upload photo<input type="file" accept="image/*" @change="onPhoto" hidden /></label>
+            <button v-if="r.photo" type="button" class="link" @click="r.photo = ''">Remove</button>
+          </div>
+        </div>
+        <label>Full name <input v-model="r.fullName" placeholder="e.g. Sok Dara" /></label>
+        <label>Job title <input v-model="r.title" placeholder="e.g. Frontend Developer" /></label>
+        <div class="row">
+          <label>Email <input v-model="r.email" type="email" /></label>
+          <label>Phone <input v-model="r.phone" /></label>
+        </div>
+        <div class="row">
+          <label>Address <input v-model="r.address" /></label>
+          <label>Website <input v-model="r.website" /></label>
+        </div>
+        <label>About me <textarea v-model="r.summary" rows="3" /></label>
       </div>
-      <div class="row">
-        <label>Start <input v-model="e.start" /></label>
-        <label>End <input v-model="e.end" /></label>
-      </div>
-      <label>Details <textarea v-model="e.details" rows="2" /></label>
-      <button type="button" class="link" @click="resume.experience.splice(i, 1)">Remove</button>
     </div>
-    <button type="button" @click="addExperience">+ Add experience</button>
 
-    <h2>Education</h2>
-    <div v-for="(e, i) in resume.education" :key="i" class="card">
-      <label>School <input v-model="e.school" /></label>
-      <label>Degree <input v-model="e.degree" /></label>
-      <div class="row">
-        <label>Start <input v-model="e.start" /></label>
-        <label>End <input v-model="e.end" /></label>
+    <!-- Experience -->
+    <div class="sec">
+      <button type="button" class="sec-head" @click="toggle('experience')">
+        <span class="sec-title"><Icon name="work" size="15" /> Experience <em>{{ r.experience.length }}</em></span>
+        <Icon name="chevron" size="16" class="chev" :class="{ open: open.experience }" />
+      </button>
+      <div v-show="open.experience" class="sec-body">
+        <div v-for="(e, i) in r.experience" :key="i" class="item-card">
+          <div class="row">
+            <label>Position <input v-model="e.role" /></label>
+            <label>Company <input v-model="e.company" /></label>
+          </div>
+          <div class="row">
+            <label>Start <input v-model="e.start" /></label>
+            <label>End <input v-model="e.end" /></label>
+          </div>
+          <label>Details <small>(one point per line)</small><textarea v-model="e.details" rows="3" /></label>
+          <button type="button" class="link" @click="del('experience', i)">Remove entry</button>
+        </div>
+        <button type="button" class="add-btn" @click="add('experience', { company: '', role: '', start: '', end: '', details: '' })">
+          <Icon name="plus" size="14" /> Add experience
+        </button>
       </div>
-      <button type="button" class="link" @click="resume.education.splice(i, 1)">Remove</button>
     </div>
-    <button type="button" @click="addEducation">+ Add education</button>
 
-    <h2>Skills</h2>
-    <label>Comma separated <input v-model="resume.skills" /></label>
+    <!-- Education -->
+    <div class="sec">
+      <button type="button" class="sec-head" @click="toggle('education')">
+        <span class="sec-title"><Icon name="school" size="15" /> Education <em>{{ r.education.length }}</em></span>
+        <Icon name="chevron" size="16" class="chev" :class="{ open: open.education }" />
+      </button>
+      <div v-show="open.education" class="sec-body">
+        <div v-for="(e, i) in r.education" :key="i" class="item-card">
+          <label>Degree <input v-model="e.degree" /></label>
+          <label>School <input v-model="e.school" /></label>
+          <div class="row">
+            <label>Start <input v-model="e.start" /></label>
+            <label>End <input v-model="e.end" /></label>
+          </div>
+          <label>Details <input v-model="e.details" placeholder="e.g. GPA 3.6" /></label>
+          <button type="button" class="link" @click="del('education', i)">Remove entry</button>
+        </div>
+        <button type="button" class="add-btn" @click="add('education', { school: '', degree: '', start: '', end: '', details: '' })">
+          <Icon name="plus" size="14" /> Add education
+        </button>
+      </div>
+    </div>
 
-    <button type="button" class="link" @click="reset">Reset to sample data</button>
+    <!-- Skills -->
+    <div class="sec">
+      <button type="button" class="sec-head" @click="toggle('skills')">
+        <span class="sec-title"><Icon name="star" size="15" /> Skills <em>{{ r.skills.length }}</em></span>
+        <Icon name="chevron" size="16" class="chev" :class="{ open: open.skills }" />
+      </button>
+      <div v-show="open.skills" class="sec-body">
+        <div v-for="(s, i) in r.skills" :key="i" class="row inline">
+          <input v-model="s.name" placeholder="Skill" />
+          <select v-model.number="s.rating" title="Level"><option v-for="n in 5" :key="n" :value="n">{{ '★'.repeat(n) }}</option></select>
+          <button type="button" class="x" @click="del('skills', i)" aria-label="Remove">✕</button>
+        </div>
+        <button type="button" class="add-btn" @click="add('skills', { name: '', rating: 4 })">
+          <Icon name="plus" size="14" /> Add skill
+        </button>
+      </div>
+    </div>
+
+    <!-- Languages -->
+    <div class="sec">
+      <button type="button" class="sec-head" @click="toggle('languages')">
+        <span class="sec-title"><Icon name="translate" size="15" /> Languages <em>{{ r.languages.length }}</em></span>
+        <Icon name="chevron" size="16" class="chev" :class="{ open: open.languages }" />
+      </button>
+      <div v-show="open.languages" class="sec-body">
+        <div v-for="(l, i) in r.languages" :key="i" class="row inline">
+          <input v-model="l.name" placeholder="Language" />
+          <input v-model="l.level" placeholder="Native, Fluent…" />
+          <select v-model.number="l.rating" title="Level"><option v-for="n in 5" :key="n" :value="n">{{ '★'.repeat(n) }}</option></select>
+          <button type="button" class="x" @click="del('languages', i)" aria-label="Remove">✕</button>
+        </div>
+        <button type="button" class="add-btn" @click="add('languages', { name: '', level: '', rating: 3 })">
+          <Icon name="plus" size="14" /> Add language
+        </button>
+      </div>
+    </div>
+
+    <!-- Awards -->
+    <div class="sec">
+      <button type="button" class="sec-head" @click="toggle('awards')">
+        <span class="sec-title"><Icon name="award" size="15" /> Awards <em>{{ r.awards.length }}</em></span>
+        <Icon name="chevron" size="16" class="chev" :class="{ open: open.awards }" />
+      </button>
+      <div v-show="open.awards" class="sec-body">
+        <div v-for="(a, i) in r.awards" :key="i" class="item-card">
+          <div class="row">
+            <label style="flex: 0 0 82px">Year <input v-model="a.year" /></label>
+            <label>Title <input v-model="a.title" /></label>
+          </div>
+          <label>Details <input v-model="a.details" /></label>
+          <button type="button" class="link" @click="del('awards', i)">Remove entry</button>
+        </div>
+        <button type="button" class="add-btn" @click="add('awards', { year: '', title: '', details: '' })">
+          <Icon name="plus" size="14" /> Add award
+        </button>
+      </div>
+    </div>
+
+    <!-- References -->
+    <div class="sec">
+      <button type="button" class="sec-head" @click="toggle('references')">
+        <span class="sec-title"><Icon name="people" size="15" /> References <em>{{ r.references.length }}</em></span>
+        <Icon name="chevron" size="16" class="chev" :class="{ open: open.references }" />
+      </button>
+      <div v-show="open.references" class="sec-body">
+        <div v-for="(ref, i) in r.references" :key="i" class="item-card">
+          <label>Name <input v-model="ref.name" /></label>
+          <div class="row">
+            <label>Position <input v-model="ref.position" /></label>
+            <label>Company <input v-model="ref.company" /></label>
+          </div>
+          <div class="row">
+            <label>Phone <input v-model="ref.phone" /></label>
+            <label>Email <input v-model="ref.email" /></label>
+          </div>
+          <button type="button" class="link" @click="del('references', i)">Remove entry</button>
+        </div>
+        <button type="button" class="add-btn" @click="add('references', { name: '', position: '', company: '', phone: '', email: '' })">
+          <Icon name="plus" size="14" /> Add reference
+        </button>
+      </div>
+    </div>
+
+    <!-- Hobbies -->
+    <div class="sec">
+      <button type="button" class="sec-head" @click="toggle('hobbies')">
+        <span class="sec-title"><Icon name="heart" size="15" /> Hobbies</span>
+        <Icon name="chevron" size="16" class="chev" :class="{ open: open.hobbies }" />
+      </button>
+      <div v-show="open.hobbies" class="sec-body">
+        <label>Comma separated <input v-model="r.hobbies" placeholder="Reading, Football, Travel" /></label>
+      </div>
+    </div>
+
+    <div class="form-foot">
+      <button type="button" class="sample-btn" @click="fillSample">Reset to sample data</button>
+    </div>
   </form>
 </template>
+
+<style scoped>
+.form { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.sec {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.sec-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.sec-head:hover { background: rgba(255, 255, 255, 0.03); }
+.sec-title { display: inline-flex; align-items: center; gap: 9px; }
+.sec-title :deep(svg) { color: var(--accent-hover); }
+.sec-title em {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-muted);
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+.chev { color: var(--text-dim); transition: transform .18s; }
+.chev.open { transform: rotate(180deg); color: var(--text); }
+
+.sec-body {
+  padding: 14px;
+  border-top: 1px solid var(--border);
+}
+.photo-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--bg-input) center / cover;
+  color: var(--text-dim);
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  flex-shrink: 0;
+}
+.photo-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.upload {
+  display: inline-block;
+  cursor: pointer;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-hover);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 6px 12px;
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.upload:hover { border-color: var(--accent); color: #c7d2fe; }
+
+.item-card {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+.inline { align-items: center; margin-bottom: 8px; }
+.inline input { margin: 0; }
+.inline select {
+  flex: 0 0 92px;
+  margin: 0;
+  padding: 7px 6px;
+  font-size: 12px;
+  color: #fbbf24;
+}
+.x {
+  flex: 0 0 32px;
+  padding: 7px 0;
+  border-color: var(--border);
+  background: transparent;
+  color: var(--text-dim);
+}
+.x:hover { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+
+.add-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-style: dashed;
+  border-color: var(--border-strong);
+  background: transparent;
+  color: var(--accent-hover);
+  font-size: 12.5px;
+  padding: 8px;
+}
+.add-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+small { font-weight: 400; color: var(--text-dim); }
+
+.form-foot { padding: 8px 2px 16px; text-align: center; }
+.sample-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 12px;
+}
+.sample-btn:hover { background: transparent; color: var(--text-muted); text-decoration: underline; }
+</style>

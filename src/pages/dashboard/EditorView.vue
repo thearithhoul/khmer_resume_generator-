@@ -1,0 +1,210 @@
+<script setup>
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { getResume, displayName, strength } from '../../store'
+import { templates, getTemplate } from '../../templates'
+import Icon from '../../components/Icon.vue'
+import ResumeForm from '../../components/ResumeForm.vue'
+
+const props = defineProps({ id: String })
+const resume = computed(() => getResume(props.id))
+const current = computed(() => getTemplate(resume.value?.template))
+
+// Bump "last edited" whenever content changes in place.
+watch(() => resume.value?.data, (n, o) => { if (n && n === o) resume.value.updatedAt = Date.now() }, { deep: true })
+
+const setTemplate = name => { resume.value.template = name; resume.value.updatedAt = Date.now() }
+const print = () => window.print()
+
+// Auto-fit A4 preview to pane width, with optional manual zoom override.
+const previewEl = ref(null)
+const autoZoom = ref(1)
+const manualZoom = ref(null)
+const zoom = computed(() => manualZoom.value ?? autoZoom.value)
+const zoomPct = computed(() => Math.round(zoom.value * 100))
+const stepZoom = d => { manualZoom.value = Math.min(1.25, Math.max(0.45, Math.round((zoom.value + d) * 20) / 20)) }
+const resetZoom = () => { manualZoom.value = null }
+
+let ro
+onMounted(() => {
+  ro = new ResizeObserver(([e]) => { autoZoom.value = Math.min(1, (e.contentRect.width - 12) / 794) })
+  if (previewEl.value) ro.observe(previewEl.value)
+})
+onBeforeUnmount(() => ro?.disconnect())
+</script>
+
+<template>
+  <div v-if="!resume" class="missing">
+    <h2>Resume not found</h2>
+    <p>It may have been deleted.</p>
+    <a href="#/dashboard" class="back-btn">← Back to my resumes</a>
+  </div>
+
+  <div v-else class="editor">
+    <section class="panel no-print">
+      <div class="panel-top">
+        <a href="#/dashboard" class="back"><Icon name="back" size="15" /> My resumes</a>
+        <span class="saved-pill"><Icon name="check" size="13" /> Saved</span>
+      </div>
+
+      <label class="name">Resume title
+        <input v-model="resume.name" :placeholder="displayName({ ...resume, name: '' })" />
+      </label>
+
+      <div class="score">
+        <span>Strength</span>
+        <div class="bar"><i :style="{ width: strength(resume.data) + '%' }" /></div>
+        <b>{{ strength(resume.data) }}%</b>
+      </div>
+
+      <ResumeForm :resume="resume.data" />
+    </section>
+
+    <section class="preview">
+      <div class="toolbar no-print">
+        <div class="seg">
+          <button
+            v-for="(_, name) in templates"
+            :key="name"
+            :class="{ active: resume.template === name }"
+            @click="setTemplate(name)"
+          >{{ name }}</button>
+        </div>
+
+        <div class="tools-right">
+          <div class="zoom-ctl">
+            <button type="button" @click="stepZoom(-0.1)" title="Zoom out">−</button>
+            <button type="button" class="pct" @click="resetZoom" title="Fit to width">{{ zoomPct }}%</button>
+            <button type="button" @click="stepZoom(0.1)" title="Zoom in">+</button>
+          </div>
+          <button class="print pdf-btn" @click="print">
+            <Icon name="download" size="15" />
+            <span>PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <div ref="previewEl" class="fit">
+        <div class="paper" :style="{ zoom }"><component :is="current" :resume="resume.data" /></div>
+      </div>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.editor { display: grid; grid-template-columns: 400px 1fr; height: 100%; }
+.missing { padding: 64px 24px; text-align: center; }
+.missing p { color: var(--text-muted); margin-bottom: 18px; }
+.back-btn { color: var(--accent-hover); text-decoration: none; font-weight: 600; }
+
+.panel-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-weight: 500;
+}
+.back:hover { color: var(--text); }
+.saved-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--success);
+  background: var(--success-soft);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.name { margin-bottom: 12px; }
+.name input { font-size: 14.5px; font-weight: 600; background: var(--bg-card); }
+
+.score {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.score .bar { flex: 1; height: 5px; background: rgba(255, 255, 255, 0.08); border-radius: 99px; overflow: hidden; }
+.score .bar i { display: block; height: 100%; background: linear-gradient(90deg, #6366f1, #34d399); transition: width .3s; }
+.score b { color: var(--success); }
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  background: rgba(17, 20, 29, 0.88);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+}
+.seg {
+  display: flex;
+  gap: 3px;
+  background: var(--bg-input);
+  padding: 3px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+}
+.seg button {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 5px 10px;
+  font-size: 12.5px;
+  border-radius: 6px;
+}
+.seg button:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+.seg button.active { background: var(--accent); color: #fff; font-weight: 600; }
+
+.tools-right { display: flex; align-items: center; gap: 8px; }
+.zoom-ctl {
+  display: flex;
+  align-items: center;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.zoom-ctl button {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 5px 8px;
+  font-size: 12.5px;
+}
+.zoom-ctl button:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+.zoom-ctl .pct { min-width: 44px; font-variant-numeric: tabular-nums; font-size: 11.5px; }
+
+.pdf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  font-size: 12.5px;
+  box-shadow: 0 2px 12px var(--accent-glow);
+}
+.fit { width: 100%; }
+
+@media (max-width: 1040px) { .editor { grid-template-columns: 1fr; height: auto; } }
+@media print {
+  .editor { display: block; height: auto; }
+  .paper { zoom: 1 !important; }
+}
+</style>

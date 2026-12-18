@@ -1,29 +1,31 @@
 <script setup>
-import { ref, computed } from 'vue'
-import { useResume } from './useResume'
-import ResumeForm from './components/ResumeForm.vue'
-import ModernTemplate from './components/templates/ModernTemplate.vue'
-import ClassicTemplate from './components/templates/ClassicTemplate.vue'
-import CreativeTemplate from './components/templates/CreativeTemplate.vue'
+import { computed } from 'vue'
+import { route } from './router'
+import HomePage from './pages/HomePage.vue'
+import DashboardPage from './pages/DashboardPage.vue'
+import Icon from './components/Icon.vue'
 
-const { resume } = useResume()
-const templates = { Modern: ModernTemplate, Classic: ClassicTemplate, Creative: CreativeTemplate }
-const selected = ref('Modern')
-const current = computed(() => templates[selected.value])
+const page = computed(() => route.value.startsWith('/dashboard') ? DashboardPage : HomePage)
+const isDash = computed(() => route.value.startsWith('/dashboard'))
 </script>
 
 <template>
-  <div class="layout">
-    <section class="panel no-print">
-      <h1>Resume Builder</h1>
-      <ResumeForm />
-    </section>
-    <section class="preview">
-      <div class="toolbar no-print">
-        <button v-for="(_, name) in templates" :key="name" :class="{ active: selected === name }" @click="selected = name">{{ name }}</button>
-        <button class="print" @click="print()">Download PDF</button>
+  <nav class="nav no-print">
+    <a href="#/" class="brand">
+      <span class="brand-mark">ក</span>
+      <span>Khmer Resume</span>
+      <span class="brand-tag">Studio</span>
+    </a>
+    <div class="nav-right">
+      <div class="links">
+        <a href="#/" :class="{ active: !isDash }">Home</a>
+        <a href="#/dashboard" :class="{ active: isDash }">Dashboard</a>
       </div>
-      <div class="paper"><component :is="current" :resume="resume" /></div>
-    </section>
-  </div>
+      <a href="#/dashboard/new" class="nav-cta">
+        <Icon name="plus" size="15" />
+        <span>New resume</span>
+      </a>
+    </div>
+  </nav>
+  <component :is="page" />
 </template>
