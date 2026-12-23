@@ -6,6 +6,7 @@ import { lines, range, initials, filled, nameParts } from './shared'
 const props = defineProps({ resume: Object })
 const name = computed(() => nameParts(props.resume.fullName))
 const skills = computed(() => filled(props.resume.skills, 'name'))
+const projects = computed(() => filled(props.resume.projects, 'name'))
 const refs = computed(() => filled(props.resume.references, 'name'))
 </script>
 
@@ -75,6 +76,22 @@ const refs = computed(() => filled(props.resume.references, 'name'))
             <div class="org">{{ e.company }}</div>
             <ul v-if="lines(e.details).length" class="bullets">
               <li v-for="(l, j) in lines(e.details)" :key="j">{{ l }}</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section v-if="projects.length">
+        <h3><Icon name="code" size="17" /><span>Personal Projects</span></h3>
+        <div class="timeline">
+          <div v-for="(p, i) in projects" :key="i" class="t-item">
+            <div class="row">
+              <b>{{ p.name }}</b>
+              <span class="dates">{{ p.status }}</span>
+            </div>
+            <div v-if="p.tech || p.link" class="org">{{ [p.tech, p.link].filter(Boolean).join(' · ') }}</div>
+            <ul v-if="lines(p.details).length" class="bullets">
+              <li v-for="(l, j) in lines(p.details)" :key="j">{{ l }}</li>
             </ul>
           </div>
         </div>

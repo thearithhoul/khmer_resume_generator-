@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
-import { resumes, displayName, timeAgo, strength, duplicateResume, removeResume } from '../../store'
+import { resumes, resumesLoading, displayName, timeAgo, strength, duplicateResume, removeResume } from '../../store'
+import { user } from '../../auth'
 import { navigate } from '../../router'
 import Icon from '../../components/Icon.vue'
 import ResumeThumb from '../../components/ResumeThumb.vue'
@@ -36,7 +37,7 @@ const remove = r => { if (confirm(`Delete "${displayName(r)}"? This cannot be un
     <header class="head">
       <div>
         <h1>My resumes</h1>
-        <p>Every resume you build is auto-saved here in your browser.</p>
+        <p>{{ user ? 'Synced with your Firebase Firestore account.' : 'Saved locally in your browser.' }}</p>
       </div>
       <a href="#/dashboard/new" class="btn-primary">
         <Icon name="plus" size="16" />
@@ -51,7 +52,11 @@ const remove = r => { if (confirm(`Delete "${displayName(r)}"? This cannot be un
       </div>
     </section>
 
-    <div v-if="!resumes.length" class="empty">
+    <div v-if="resumesLoading" class="empty">
+      <p>Loading your resumes from cloud…</p>
+    </div>
+
+    <div v-else-if="!resumes.length" class="empty">
       <div class="empty-badge"><Icon name="file" size="28" /></div>
       <h2>No resumes yet</h2>
       <p>Choose one of our 4 designer templates to build your first resume.</p>

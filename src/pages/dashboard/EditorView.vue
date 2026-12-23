@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
-import { getResume, displayName, strength } from '../../store'
+import { getResume, displayName, strength, saveResume, syncStatus } from '../../store'
+import { user } from '../../auth'
 import { templates, getTemplate } from '../../templates'
 import Icon from '../../components/Icon.vue'
 import ResumeForm from '../../components/ResumeForm.vue'
@@ -9,10 +10,26 @@ const props = defineProps({ id: String })
 const resume = computed(() => getResume(props.id))
 const current = computed(() => getTemplate(resume.value?.template))
 
-// Bump "last edited" whenever content changes in place.
-watch(() => resume.value?.data, (n, o) => { if (n && n === o) resume.value.updatedAt = Date.now() }, { deep: true })
+// Bump "last edited" and persist whenever content or title changes.
+watch(() => resume.value?.data, (n, o) => {
+  if (n && n === o) {
+    resume.value.updatedAt = Date.now()
+    saveResume(resume.value)
+  }
+}, { deep: true })
 
-const setTemplate = name => { resume.value.template = name; resume.value.updatedAt = Date.now() }
+watch(() => resume.value?.name, (n, o) => {
+  if (resume.value && o !== undefined && n !== o) {
+    resume.value.updatedAt = Date.now()
+    saveResume(resume.value)
+  }
+})
+
+const setTemplate = name => {
+  resume.value.template = name
+  resume.value.updatedAt = Date.now()
+  saveResume(resume.value)
+}
 const print = () => window.print()
 
 // Auto-fit A4 preview to pane width, with optional manual zoom override.
@@ -43,7 +60,10 @@ onBeforeUnmount(() => ro?.disconnect())
     <section class="panel no-print">
       <div class="panel-top">
         <a href="#/dashboard" class="back"><Icon name="back" size="15" /> My resumes</a>
-        <span class="saved-pill"><Icon name="check" size="13" /> Saved</span>
+        <span class="saved-pill" :class="syncStatus">
+          <Icon v-if="syncStatus === 'saved'" name="check" size="13" />
+          {{ syncStatus === 'saving' ? 'Saving…' : syncStatus === 'error' ? 'Sync error' : (user ? 'Synced' : 'Saved') }}
+        </span>
       </div>
 
       <label class="name">Resume title
@@ -118,6 +138,9 @@ onBeforeUnmount(() => ro?.disconnect())
   padding: 3px 9px;
   border-radius: 999px;
 }
+
+.saved-pill.saving { color: #fbbf24; background: rgba(251, 191, 36, 0.14); }
+.saved-pill.error { color: var(--danger); background: var(--danger-soft); }
 
 .name { margin-bottom: 12px; }
 .name input { font-size: 14.5px; font-weight: 600; background: var(--bg-card); }

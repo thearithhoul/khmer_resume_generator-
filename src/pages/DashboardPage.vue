@@ -1,7 +1,9 @@
 <script setup>
 import { computed } from 'vue'
-import { route } from '../router'
-import { resumes, displayName, timeAgo } from '../store'
+import { route, navigate } from '../router'
+import { resumes, displayName, timeAgo, syncError } from '../store'
+import { user, signOutUser } from '../auth'
+import { isFirebaseConfigured } from '../firebase'
 import Icon from '../components/Icon.vue'
 import HistoryView from './dashboard/HistoryView.vue'
 import NewResumeView from './dashboard/NewResumeView.vue'
@@ -16,6 +18,7 @@ const view = computed(() => {
 })
 
 const recent = computed(() => [...resumes].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 6))
+const logout = async () => { await signOutUser(); navigate('/') }
 </script>
 
 <template>
@@ -49,6 +52,17 @@ const recent = computed(() => [...resumes].sort((a, b) => b.updatedAt - a.update
           <small>{{ r.template }} · {{ timeAgo(r.updatedAt) }}</small>
         </a>
       </div>
+
+      <div class="side-foot">
+        <div class="cloud-status">
+          <span class="dot" :class="{ cloud: user && isFirebaseConfigured }"></span>
+          <span>{{ user && isFirebaseConfigured ? 'Firestore synced' : 'Local browser mode' }}</span>
+        </div>
+        <div v-if="user" class="acct-row">
+          <span class="acct-email" :title="user.email">{{ user.email }}</span>
+          <button type="button" class="acct-out" @click="logout">Sign out</button>
+        </div>
+      </div>
     </aside>
 
     <div class="mobile-bar no-print">
@@ -57,6 +71,10 @@ const recent = computed(() => [...resumes].sort((a, b) => b.updatedAt - a.update
     </div>
 
     <main class="main">
+      <div v-if="syncError" class="sync-banner no-print">
+        <span>⚠ {{ syncError }}</span>
+        <button type="button" @click="syncError = ''">Dismiss</button>
+      </div>
       <component :is="view.comp" :id="view.id" :key="view.id || view.section" />
     </main>
   </div>
@@ -144,8 +162,49 @@ const recent = computed(() => [...resumes].sort((a, b) => b.updatedAt - a.update
 .r-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .recent small { font-size: 11px; color: var(--text-dim); }
 
+.side-foot {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cloud-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  padding: 0 4px;
+}
+.cloud-status .dot { width: 7px; height: 7px; border-radius: 50%; background: #fbbf24; }
+.cloud-status .dot.cloud { background: var(--success); box-shadow: 0 0 8px var(--success); }
+.acct-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 4px; }
+.acct-email { font-size: 11px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acct-out { border: none; background: transparent; color: var(--text-muted); font-size: 11px; padding: 2px 4px; }
+.acct-out:hover { background: transparent; color: var(--text); text-decoration: underline; }
+
 .mobile-bar { display: none; }
 .main { overflow: auto; min-width: 0; background: var(--bg); }
+.sync-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 20px;
+  background: var(--danger-soft);
+  border-bottom: 1px solid rgba(248, 113, 113, 0.3);
+  color: #fecaca;
+  font-size: 13px;
+}
+.sync-banner button {
+  padding: 4px 10px;
+  font-size: 12px;
+  background: transparent;
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #fecaca;
+}
 
 @media (max-width: 860px) {
   .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: auto; min-height: calc(100vh - 60px); }

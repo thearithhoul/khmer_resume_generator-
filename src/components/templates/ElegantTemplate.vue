@@ -7,6 +7,7 @@ const props = defineProps({ resume: Object })
 const name = computed(() => nameParts(props.resume.fullName))
 const skills = computed(() => filled(props.resume.skills, 'name'))
 const langs = computed(() => filled(props.resume.languages, 'name'))
+const projects = computed(() => filled(props.resume.projects, 'name'))
 const hobbies = computed(() => commaList(props.resume.hobbies))
 </script>
 
@@ -57,6 +58,17 @@ const hobbies = computed(() => commaList(props.resume.hobbies))
           <div class="item-sub">{{ [e.company, range(e)].filter(Boolean).join(' | ') }}</div>
           <ul v-if="lines(e.details).length" class="dashes">
             <li v-for="(l, j) in lines(e.details)" :key="j">- {{ l }}</li>
+          </ul>
+        </div>
+      </section>
+
+      <section v-if="projects.length">
+        <h3>Personal Projects</h3>
+        <div v-for="(p, i) in projects" :key="i" class="item">
+          <div class="item-title">{{ p.name }}</div>
+          <div v-if="p.tech || p.status || p.link" class="item-sub">{{ [p.tech, p.status, p.link].filter(Boolean).join(' | ') }}</div>
+          <ul v-if="lines(p.details).length" class="dashes">
+            <li v-for="(l, j) in lines(p.details)" :key="j">- {{ l }}</li>
           </ul>
         </div>
       </section>

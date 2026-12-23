@@ -10,6 +10,7 @@ const r = props.resume
 const open = reactive({
   personal: true,
   experience: true,
+  projects: false,
   education: false,
   skills: false,
   languages: false,
@@ -94,6 +95,31 @@ function onPhoto(e) {
         </div>
         <button type="button" class="add-btn" @click="add('experience', { company: '', role: '', start: '', end: '', details: '' })">
           <Icon name="plus" size="14" /> Add experience
+        </button>
+      </div>
+    </div>
+
+    <!-- Personal Projects -->
+    <div class="sec">
+      <button type="button" class="sec-head" @click="toggle('projects')">
+        <span class="sec-title"><Icon name="code" size="15" /> Personal Projects <em>{{ r.projects.length }}</em></span>
+        <Icon name="chevron" size="16" class="chev" :class="{ open: open.projects }" />
+      </button>
+      <div v-show="open.projects" class="sec-body">
+        <div v-for="(p, i) in r.projects" :key="i" class="item-card">
+          <div class="row">
+            <label>Project name <input v-model="p.name" placeholder="e.g. Khmer Resume Studio" /></label>
+            <label>Status / Year <input v-model="p.status" placeholder="e.g. In Progress" /></label>
+          </div>
+          <div class="row">
+            <label>Tech / Role <input v-model="p.tech" placeholder="e.g. Vue 3, Node.js" /></label>
+            <label>Link <input v-model="p.link" placeholder="github.com/..." /></label>
+          </div>
+          <label>Details <small>(one point per line)</small><textarea v-model="p.details" rows="3" /></label>
+          <button type="button" class="link" @click="del('projects', i)">Remove entry</button>
+        </div>
+        <button type="button" class="add-btn" @click="add('projects', { name: '', tech: '', status: 'In Progress', link: '', details: '' })">
+          <Icon name="plus" size="14" /> Add project
         </button>
       </div>
     </div>

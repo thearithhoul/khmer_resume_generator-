@@ -1,6 +1,8 @@
 <script setup>
 import { ref } from 'vue'
 import { sample, createResume } from '../store'
+import { user, localMode } from '../auth'
+import { isFirebaseConfigured } from '../firebase'
 import { templates, templateInfo } from '../templates'
 import { navigate } from '../router'
 import Icon from '../components/Icon.vue'
@@ -17,7 +19,10 @@ const features = [
   { icon: 'file', title: 'Local Resume History', text: 'Every resume you build is auto-saved in your browser. Duplicate, tweak, and manage versions privately.' },
 ]
 
-const startWith = name => navigate(`/dashboard/edit/${createResume(name, sample())}`)
+const startWith = name => {
+  if (isFirebaseConfigured && !user.value && !localMode.value) return navigate('/login')
+  navigate(`/dashboard/edit/${createResume(name, sample())}`)
+}
 </script>
 
 <template>

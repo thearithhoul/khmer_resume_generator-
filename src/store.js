@@ -1,8 +1,12 @@
-import { reactive, watch } from 'vue'
+import { reactive, ref, watch } from 'vue'
+import { collection, doc, setDoc, deleteDoc, onSnapshot, query, orderBy } from 'firebase/firestore'
+import { db, isFirebaseConfigured } from './firebase'
+import { user, localMode } from './auth'
 
-// All resumes the user has built, persisted in localStorage.
+// All resumes the user has built — synced with Firebase Firestore when signed in,
+// or stored in localStorage when running in local-only mode.
 const KEY = 'resumes'
-const LEGACY_KEY = 'resume-data' // single-resume format used before history existed
+const LEGACY_KEY = 'resume-data'
 
 export const sample = () => ({
   fullName: 'Sok Dara',
@@ -29,6 +33,9 @@ export const sample = () => ({
     { name: 'Khmer', level: 'Native', rating: 5 }, { name: 'English', level: 'Fluent', rating: 4 }, { name: 'French', level: 'Basic', rating: 2 },
   ],
   awards: [{ year: '2023', title: 'Best Web App – Cambodia ICT Awards', details: 'Recognised for a mobile banking dashboard.' }],
+  projects: [
+    { name: 'Khmer Resume Studio', tech: 'Vue 3, Vite, CSS', status: 'In Progress', link: 'github.com/sokdara/khmer-resume', details: 'Open-source bilingual Khmer & English resume builder.\nSupports 4 print-ready A4 templates and cloud sync.' },
+  ],
   references: [{ name: 'Chan Sophea', position: 'CTO', company: 'Angkor Tech', phone: '+855 98 765 432', email: 'sophea@angkortech.com' }],
   hobbies: 'Reading, Football, Traveling',
 })
@@ -37,18 +44,19 @@ export const blank = () => ({
   fullName: '', title: '', photo: '', email: '', phone: '', address: '', website: '', summary: '',
   experience: [{ company: '', role: '', start: '', end: '', details: '' }],
   education: [{ school: '', degree: '', start: '', end: '', details: '' }],
-  skills: [], languages: [], awards: [], references: [], hobbies: '',
+  skills: [], languages: [], awards: [], projects: [], references: [], hobbies: '',
 })
 
-// Templates from earlier versions map to their closest new design.
 const LEGACY_TEMPLATES = { Modern: 'Corporate', Classic: 'Executive', Creative: 'Professional' }
 
-// Fill in fields added in newer versions so old saved resumes keep working.
 function normalize(d) {
   const b = blank()
-  for (const k in b) if (d[k] == null) d[k] = b[k]
-  if (typeof d.skills === 'string') d.skills = d.skills.split(',').map(s => s.trim()).filter(Boolean).map(name => ({ name, rating: 4 }))
-  return d
+  const out = { ...(d || {}) }
+  for (const k in b) if (out[k] == null) out[k] = b[k]
+  if (typeof out.skills === 'string') {
+    out.skills = out.skills.split(',').map(s => s.trim()).filter(Boolean).map(name => ({ name, rating: 4 }))
+  }
+  return out
 }
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
@@ -59,12 +67,11 @@ function make(data, template = 'Elegant', name = '') {
   return { id: uid(), name, template: LEGACY_TEMPLATES[template] || template, createdAt: now, updatedAt: now, data: normalize(data) }
 }
 
-function load() {
+function loadLocal() {
   try {
     const list = JSON.parse(localStorage.getItem(KEY))
     if (Array.isArray(list)) return list.map(r => ({ ...r, template: LEGACY_TEMPLATES[r.template] || r.template, data: normalize(r.data) }))
   } catch {}
-  // Migrate the old single resume so nothing the user wrote is lost.
   try {
     const old = JSON.parse(localStorage.getItem(LEGACY_KEY))
     if (old) return [make(old, localStorage.getItem('resume-template') || 'Elegant')]
@@ -72,14 +79,151 @@ function load() {
   return []
 }
 
-export const resumes = reactive(load())
-watch(resumes, v => localStorage.setItem(KEY, JSON.stringify(v)), { deep: true })
+function saveLocal() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(resumes))
+  } catch {}
+}
+
+export const resumes = reactive([])
+export const resumesLoading = ref(false)
+export const syncStatus = ref('saved') // 'saved' | 'saving' | 'error'
+export const syncError = ref('')
+
+function formatFirestoreError(err) {
+  const code = err?.code || ''
+  if (code === 'permission-denied') {
+    return 'Firestore permission denied. In Firebase Console → Firestore Database → Rules, publish the rules from firestore.rules.'
+  }
+  if (code === 'not-found' || (err?.message || '').includes('database (default) does not exist')) {
+    return 'Firestore database not found. Create a "(default)" Firestore Database in Firebase Console.'
+  }
+  if (code === 'unavailable') {
+    return 'Cannot reach Firestore (network/offline). Check your internet connection or ad-blocker.'
+  }
+  return err?.message || 'Firestore sync failed.'
+}
+
+const isCloud = () => Boolean(isFirebaseConfigured && db && user.value?.uid)
+const resumeDoc = (userId, id) => doc(db, 'users', userId, 'resumes', id)
+
+let unsubscribe = null
+const pendingTimers = new Map()
+
+function replaceResumes(list) {
+  resumes.splice(0, resumes.length, ...list)
+}
+
+async function writeToCloud(r) {
+  if (!isCloud()) return
+  syncStatus.value = 'saving'
+  syncError.value = ''
+  try {
+    await setDoc(resumeDoc(user.value.uid, r.id), clone(r))
+    syncStatus.value = 'saved'
+  } catch (err) {
+    console.error('Firestore save failed:', err)
+    syncStatus.value = 'error'
+    syncError.value = formatFirestoreError(err)
+  }
+}
+
+export function saveResume(r) {
+  if (!r) return
+  if (!isCloud()) {
+    saveLocal()
+    syncStatus.value = 'saved'
+    return
+  }
+  syncStatus.value = 'saving'
+  clearTimeout(pendingTimers.get(r.id))
+  const timer = setTimeout(async () => {
+    pendingTimers.delete(r.id)
+    await writeToCloud(r)
+  }, 500)
+  pendingTimers.set(r.id, timer)
+}
+
+// Subscribe to Firestore when signed in; fall back to localStorage in local mode.
+watch(
+  [user, localMode],
+  ([u, isLocal]) => {
+    if (unsubscribe) {
+      unsubscribe()
+      unsubscribe = null
+    }
+    for (const t of pendingTimers.values()) clearTimeout(t)
+    pendingTimers.clear()
+
+    if (isFirebaseConfigured && db && u?.uid) {
+      resumesLoading.value = true
+      syncError.value = ''
+      let migrated = false
+      const q = query(collection(db, 'users', u.uid, 'resumes'), orderBy('updatedAt', 'desc'))
+      unsubscribe = onSnapshot(
+        q,
+        snap => {
+          syncError.value = ''
+          const docs = snap.docs.map(d => {
+            const raw = d.data()
+            return {
+              ...raw,
+              id: d.id,
+              template: LEGACY_TEMPLATES[raw.template] || raw.template || 'Elegant',
+              data: normalize(raw.data),
+            }
+          })
+
+          // One-time automatic migration of existing local resumes on first cloud sign-in
+          if (!migrated && docs.length === 0) {
+            migrated = true
+            const localItems = loadLocal()
+            if (localItems.length) {
+              localItems.forEach(item => writeToCloud(item))
+              localStorage.removeItem(KEY)
+              localStorage.removeItem(LEGACY_KEY)
+            }
+          }
+          migrated = true
+
+          // Preserve any item currently being edited with a pending local write
+          const merged = docs.map(d => {
+            if (pendingTimers.has(d.id)) {
+              const existing = resumes.find(x => x.id === d.id)
+              if (existing) return existing
+            }
+            return d
+          })
+          replaceResumes(merged)
+          resumesLoading.value = false
+          if (pendingTimers.size === 0) syncStatus.value = 'saved'
+        },
+        err => {
+          console.error('Firestore listener error:', err)
+          resumesLoading.value = false
+          syncStatus.value = 'error'
+          syncError.value = formatFirestoreError(err)
+        },
+      )
+    } else if (isLocal || !isFirebaseConfigured) {
+      replaceResumes(loadLocal())
+      resumesLoading.value = false
+      syncStatus.value = 'saved'
+    } else {
+      replaceResumes([])
+      resumesLoading.value = false
+    }
+  },
+  { immediate: true },
+)
 
 export const getResume = id => resumes.find(r => r.id === id)
 
 export function createResume(template = 'Elegant', data = blank()) {
   const r = make(data, template)
   resumes.unshift(r)
+  if (isCloud()) writeToCloud(r)
+  else saveLocal()
   return r.id
 }
 
@@ -88,12 +232,25 @@ export function duplicateResume(id) {
   if (!src) return
   const r = make(clone(src.data), src.template, src.name ? `${src.name} (copy)` : '')
   resumes.unshift(r)
+  if (isCloud()) writeToCloud(r)
+  else saveLocal()
   return r.id
 }
 
 export function removeResume(id) {
   const i = resumes.findIndex(r => r.id === id)
   if (i !== -1) resumes.splice(i, 1)
+  clearTimeout(pendingTimers.get(id))
+  pendingTimers.delete(id)
+  if (isCloud()) {
+    deleteDoc(resumeDoc(user.value.uid, id)).catch(err => {
+      console.error('Firestore delete failed:', err)
+      syncStatus.value = 'error'
+      syncError.value = formatFirestoreError(err)
+    })
+  } else {
+    saveLocal()
+  }
 }
 
 export const displayName = r =>

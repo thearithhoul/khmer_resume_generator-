@@ -10,6 +10,7 @@ const letters = computed(() => {
 })
 const skills = computed(() => filled(props.resume.skills, 'name'))
 const langs = computed(() => filled(props.resume.languages, 'name'))
+const projects = computed(() => filled(props.resume.projects, 'name'))
 const contactItems = computed(() => [
   props.resume.phone && `P: ${props.resume.phone}`,
   props.resume.email && `E: ${props.resume.email}`,
@@ -91,6 +92,17 @@ const contactItems = computed(() => [
             <div class="co">{{ e.company }}</div>
             <ul v-if="lines(e.details).length" class="bullets">
               <li v-for="(l, j) in lines(e.details)" :key="j">{{ l }}</li>
+            </ul>
+          </div>
+        </section>
+        <section v-if="projects.length">
+          <h3>Personal Projects</h3>
+          <div v-for="(p, i) in projects" :key="i" class="exp">
+            <span class="tag">{{ p.status || 'Project' }}</span>
+            <b>{{ p.name }}</b>
+            <div v-if="p.tech || p.link" class="co">{{ [p.tech, p.link].filter(Boolean).join(' · ') }}</div>
+            <ul v-if="lines(p.details).length" class="bullets">
+              <li v-for="(l, j) in lines(p.details)" :key="j">{{ l }}</li>
             </ul>
           </div>
         </section>
