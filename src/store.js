@@ -2,7 +2,8 @@ import { reactive, ref, watch, nextTick } from 'vue'
 import { collection, doc, setDoc, deleteDoc, onSnapshot, query, orderBy } from 'firebase/firestore'
 import { db, isFirebaseConfigured } from './firebase'
 import { user, localMode } from './auth'
-import { navigate } from './router'
+import { navigate, route } from './router'
+import { playScreen } from './screen'
 
 // All resumes the user has built — synced with Firebase Firestore when signed in,
 // or stored in localStorage when running in local-only mode.
@@ -241,21 +242,22 @@ export function createResume(template = 'Elegant', data = blank()) {
   return r.id
 }
 
-// Start a resume from the homepage. If sign-in is needed first, hold the draft until it's done.
+// Start a resume from a template. If sign-in is needed first, hold the draft until it's done.
 let heldDraft = null
 export function startDraft(template, data) {
   if (!user.value && !localMode.value) {
     heldDraft = { template, data }
     return navigate('/login')
   }
+  playScreen({ kind: 'create', template, data })
   navigate(`/dashboard/edit/${createResume(template, data)}`)
 }
 
-// Called after sign-in: open the held draft, or the dashboard when there is none.
+// Called after sign-in: open the held draft, or stay on the dashboard page they asked for.
 export async function resumeAfterSignIn() {
   const draft = heldDraft
   heldDraft = null
-  if (!draft) return navigate('/dashboard')
+  if (!draft) return route.value.startsWith('/dashboard') ? undefined : navigate('/dashboard')
   if (!localMode.value && !user.value) {
     await new Promise(done => {
       const stop = watch(user, u => { if (u) { stop(); done() } })

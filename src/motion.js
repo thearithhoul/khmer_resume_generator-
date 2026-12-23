@@ -32,3 +32,37 @@ export function useFitScale(el, max) {
   onBeforeUnmount(() => ro?.disconnect())
   return scale
 }
+
+// v-tilt: lean an element towards the mouse. Listens on the closest button, so the whole card reacts.
+export const vTilt = {
+  mounted(el) {
+    if (reducedMotion() || !window.matchMedia('(hover: hover)').matches) return
+    const area = el.closest('button') || el
+    el.style.transition = 'transform .25s ease-out'
+    area.addEventListener('pointermove', e => {
+      const r = area.getBoundingClientRect()
+      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5
+      el.style.transform = `perspective(700px) rotateX(${-y * 10}deg) rotateY(${x * 14}deg) scale(1.04)`
+    })
+    area.addEventListener('pointerleave', () => { el.style.transform = '' })
+  },
+}
+
+// A short burst of paper confetti from an element.
+export function celebrate(el) {
+  if (!el || reducedMotion()) return
+  const r = el.getBoundingClientRect()
+  const colors = ['#6366f1', '#34d399', '#fbbf24', '#f472b6', '#ffffff']
+  for (let i = 0; i < 44; i++) {
+    const bit = document.createElement('i')
+    bit.className = 'confetti no-print'
+    bit.style.cssText = `left:${r.left + r.width / 2}px;top:${Math.max(r.top, 150)}px;background:${colors[i % colors.length]}`
+    document.body.append(bit)
+    const x = (Math.random() - 0.35) * 420, up = 60 + Math.random() * 130, spin = Math.random() * 900 - 450
+    bit.animate([
+      { transform: 'none', opacity: 1, easing: 'cubic-bezier(.1, .7, .4, 1)' },
+      { transform: `translate(${x * 0.7}px, ${-up}px) rotate(${spin * 0.5}deg)`, opacity: 1, offset: 0.35, easing: 'cubic-bezier(.5, 0, .9, .6)' },
+      { transform: `translate(${x}px, ${260 + Math.random() * 160}px) rotate(${spin}deg)`, opacity: 0 },
+    ], { duration: 1300 + Math.random() * 700, fill: 'forwards' }).onfinish = () => bit.remove()
+  }
+}

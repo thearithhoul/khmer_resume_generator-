@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, watch, watchEffect } from 'vue'
 import { route, navigate } from './router'
 import { user, authReady, localMode, signOutUser } from './auth'
 import { resumes, resumesLoading } from './store'
@@ -9,6 +9,8 @@ import DashboardPage from './pages/DashboardPage.vue'
 import AuthPage from './pages/AuthPage.vue'
 import Icon from './components/Icon.vue'
 import DashboardLoading from './components/DashboardLoading.vue'
+import CreateScreen from './components/CreateScreen.vue'
+import { screen, playScreen } from './screen'
 
 const isDash = computed(() => route.value.startsWith('/dashboard'))
 const isLogin = computed(() => route.value === '/login')
@@ -19,6 +21,11 @@ const needsAuth = computed(() => isDash.value && !user.value && !localMode.value
 const dashLoading = computed(() => isDash.value && (
   !authReady.value || (resumesLoading.value && !resumes.length && route.value !== '/dashboard/new')
 ))
+
+// Play the opening moment each time the template list is entered.
+const onTemplates = computed(() => route.value === '/dashboard/new' && !needsAuth.value && !dashLoading.value)
+watch(onTemplates, yes => { if (yes) playScreen({ kind: 'templates' }) }, { immediate: true })
+watchEffect(() => document.body.classList.toggle('screen-on', Boolean(screen.value)))
 
 const page = computed(() => {
   if (isLogin.value || needsAuth.value) return AuthPage
@@ -74,6 +81,8 @@ async function logout() {
 
   <DashboardLoading v-if="dashLoading" :message="route.startsWith('/dashboard/edit') ? 'Opening your resume' : 'Loading your resumes'" />
   <component v-else :is="page" />
+
+  <Transition name="screen"><CreateScreen v-if="screen" :key="screen.kind" /></Transition>
 </template>
 
 <style scoped>

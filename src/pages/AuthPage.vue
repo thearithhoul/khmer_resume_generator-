@@ -1,7 +1,11 @@
 <script setup>
 import { isFirebaseConfigured } from '../firebase'
 import { authLoading, authError, localMode, signInWithGoogle } from '../auth'
-import { resumeAfterSignIn } from '../store'
+import { resumeAfterSignIn, sample } from '../store'
+import { featuredTemplates } from '../templates'
+import ResumeThumb from '../components/ResumeThumb.vue'
+
+const example = sample()
 
 async function google() {
   const ok = await signInWithGoogle()
@@ -17,9 +21,14 @@ function useLocal() {
 <template>
   <div class="auth-wrap">
     <div class="glow" aria-hidden="true"></div>
+    <div class="pages" aria-hidden="true">
+      <div v-for="(t, i) in featuredTemplates" :key="t" class="page" :class="`p${i}`">
+        <div class="enter" :style="{ '--i': i * 2 }"><ResumeThumb :resume="example" :template="t" :scale="0.26" /></div>
+      </div>
+    </div>
 
     <!-- Setup notice when .env Firebase keys are not configured yet -->
-    <div v-if="!isFirebaseConfigured" class="card setup">
+    <div v-if="!isFirebaseConfigured" class="card setup enter">
       <div class="mark">ក</div>
       <h1>Connect Firebase</h1>
       <p class="sub">
@@ -37,7 +46,7 @@ VITE_FIREBASE_APP_ID=...</pre>
     </div>
 
     <!-- Google-only Firebase Auth card -->
-    <div v-else class="card">
+    <div v-else class="card enter">
       <div class="mark">ក</div>
       <h1>Sign in to Khmer Resume</h1>
       <p class="sub">
@@ -76,6 +85,17 @@ VITE_FIREBASE_APP_ID=...</pre>
   background: radial-gradient(ellipse at center, rgba(99, 102, 241, 0.2), transparent 70%);
   pointer-events: none;
 }
+/* Resume pages drifting behind the card */
+.page { position: absolute; opacity: .45; }
+.p0 { left: 7%; top: 9%; rotate: -9deg; }
+.p1 { right: 7%; top: 7%; rotate: 8deg; }
+.p2 { left: 13%; bottom: -9%; rotate: 6deg; }
+.p3 { right: 13%; bottom: -11%; rotate: -7deg; }
+@media (prefers-reduced-motion: no-preference) {
+  .page { animation: float 7s ease-in-out infinite; }
+  .p1, .p2 { animation-duration: 9s; animation-delay: -3s; }
+}
+@media (max-width: 1100px) { .pages { display: none; } }
 .card {
   position: relative;
   width: 100%;

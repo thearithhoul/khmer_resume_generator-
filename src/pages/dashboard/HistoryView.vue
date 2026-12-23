@@ -4,6 +4,7 @@ import { resumes, displayName, timeAgo, strength, duplicateResume, removeResume 
 import { user } from '../../auth'
 import { navigate } from '../../router'
 import { templateCount } from '../../templates'
+import CountUp from '../../components/CountUp.vue'
 import Icon from '../../components/Icon.vue'
 import ResumeThumb from '../../components/ResumeThumb.vue'
 
@@ -22,9 +23,9 @@ const stats = computed(() => {
   const last = n ? Math.max(...resumes.map(r => r.updatedAt)) : null
   const avg = n ? Math.round(resumes.reduce((s, r) => s + strength(r.data), 0) / n) : 0
   return [
-    { label: 'Total resumes', value: n },
+    { label: 'Total resumes', count: n },
     { label: 'Last edited', value: last ? timeAgo(last) : '—' },
-    { label: 'Avg. strength', value: n ? avg + '%' : '—' },
+    n ? { label: 'Avg. strength', count: avg, suffix: '%' } : { label: 'Avg. strength', value: '—' },
   ]
 })
 
@@ -47,13 +48,13 @@ const remove = r => { if (confirm(`Delete "${displayName(r)}"? This cannot be un
     </header>
 
     <section class="stats">
-      <div v-for="s in stats" :key="s.label" class="stat">
+      <div v-for="(s, i) in stats" :key="s.label" class="stat enter" :style="{ '--i': i }">
         <span>{{ s.label }}</span>
-        <b>{{ s.value }}</b>
+        <b><CountUp v-if="s.count != null" :value="s.count" :suffix="s.suffix" /><template v-else>{{ s.value }}</template></b>
       </div>
     </section>
 
-    <div v-if="!resumes.length" class="empty">
+    <div v-if="!resumes.length" class="empty enter">
       <div class="empty-badge"><Icon name="file" size="28" /></div>
       <h2>No resumes yet</h2>
       <p>Choose one of our {{ templateCount }} designer templates to build your first resume.</p>
@@ -75,8 +76,8 @@ const remove = r => { if (confirm(`Delete "${displayName(r)}"? This cannot be un
 
       <p v-if="!list.length" class="none">No resumes match "{{ query }}".</p>
 
-      <div class="grid">
-        <article v-for="r in list" :key="r.id" class="item">
+      <TransitionGroup name="cards" tag="div" class="grid">
+        <article v-for="(r, i) in list" :key="r.id" class="item enter" :style="{ '--i': i + 2 }">
           <button class="stage" @click="open(r.id)" :aria-label="`Edit ${displayName(r)}`">
             <ResumeThumb :resume="r.data" :template="r.template" :scale="0.28" :height="210" />
             <span class="hover-pill">Open in editor →</span>
@@ -106,12 +107,19 @@ const remove = r => { if (confirm(`Delete "${displayName(r)}"? This cannot be un
             </div>
           </div>
         </article>
-      </div>
+      </TransitionGroup>
     </template>
   </div>
 </template>
 
 <style scoped>
+@media (prefers-reduced-motion: no-preference) {
+  .cards-move, .cards-leave-active { transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .25s; }
+  .cards-leave-to { opacity: 0; transform: scale(.9); }
+  .item .bar i { transform-origin: left; animation: fill .9s calc(.25s + var(--i) * 45ms) cubic-bezier(.2, .8, .2, 1) backwards; }
+}
+@media (prefers-reduced-motion: no-preference) { .empty-badge { animation: float 3.5s ease-in-out infinite; } }
+@keyframes fill { from { transform: scaleX(0); } }
 .history { padding: 30px 36px 56px; max-width: 1220px; }
 .head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
 .head h1 { margin: 0; font-size: 26px; letter-spacing: -0.025em; color: var(--text); }
@@ -138,10 +146,10 @@ const remove = r => { if (confirm(`Delete "${displayName(r)}"? This cannot be un
   border-radius: 12px;
   padding: 16px 20px;
 }
-.stat span { font-size: 12px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+.stat > span { font-size: 12px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
 .stat b { display: block; font-size: 24px; color: var(--text); margin-top: 6px; letter-spacing: -0.02em; }
 
-.filters { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+.filters { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
 .search-box {
   position: relative;
   flex: 1;
@@ -151,8 +159,8 @@ const remove = r => { if (confirm(`Delete "${displayName(r)}"? This cannot be un
   align-items: center;
 }
 .search-box :deep(svg) { position: absolute; left: 12px; color: var(--text-dim); pointer-events: none; }
-.search-box input { margin: 0; padding-left: 36px; background: var(--bg-card); }
-.filters select { width: auto; margin: 0; background: var(--bg-card); padding-right: 28px; }
+.search-box input { height: 40px; margin: 0; padding-left: 36px; background: var(--bg-card); }
+.filters select { width: auto; height: 40px; margin: 0; background-color: var(--bg-card); }
 .none { color: var(--text-muted); font-size: 14px; }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 18px; }
@@ -243,5 +251,5 @@ const remove = r => { if (confirm(`Delete "${displayName(r)}"? This cannot be un
 .empty h2 { margin: 0 0 8px; font-size: 20px; }
 .empty p { margin: 0 0 22px; color: var(--text-muted); font-size: 14px; }
 
-@media (max-width: 720px) { .stats { grid-template-columns: 1fr; } .history { padding: 20px; } }
+@media (max-width: 720px) { .search-box { flex: 1 0 100%; max-width: none; } .filters select { width: 100%; } .stats { grid-template-columns: 1fr; } .history { padding: 20px; } }
 </style>

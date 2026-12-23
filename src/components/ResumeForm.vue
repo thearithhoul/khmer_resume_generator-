@@ -2,6 +2,7 @@
 import { reactive } from 'vue'
 import { sample } from '../store'
 import Icon from './Icon.vue'
+import Collapse from './Collapse.vue'
 
 const props = defineProps({ resume: Object })
 
@@ -49,7 +50,7 @@ function onPhoto(e) {
         <span class="sec-title"><Icon name="user" size="15" /> Personal Info</span>
         <Icon name="chevron" size="16" class="chev" :class="{ open: open.personal }" />
       </button>
-      <div v-show="open.personal" class="sec-body">
+      <Collapse><div v-show="open.personal" class="sec-body">
         <div class="photo-row">
           <div class="avatar" :style="resume.photo ? { backgroundImage: `url(${resume.photo})` } : null">
             <Icon v-if="!resume.photo" name="camera" size="22" />
@@ -70,16 +71,16 @@ function onPhoto(e) {
           <label>Website <input v-model="resume.website" /></label>
         </div>
         <label>About me <textarea v-model="resume.summary" rows="3" /></label>
-      </div>
+      </div></Collapse>
     </div>
 
     <!-- Experience -->
     <div class="sec">
       <button type="button" class="sec-head" @click="toggle('experience')">
-        <span class="sec-title"><Icon name="work" size="15" /> Experience <em>{{ resume.experience.length }}</em></span>
+        <span class="sec-title"><Icon name="work" size="15" /> Experience <em :key="resume.experience.length" class="pop">{{ resume.experience.length }}</em></span>
         <Icon name="chevron" size="16" class="chev" :class="{ open: open.experience }" />
       </button>
-      <div v-show="open.experience" class="sec-body">
+      <Collapse><div v-show="open.experience" class="sec-body">
         <div v-for="(e, i) in resume.experience" :key="i" class="item-card">
           <div class="row">
             <label>Position <input v-model="e.role" /></label>
@@ -95,16 +96,16 @@ function onPhoto(e) {
         <button type="button" class="add-btn" @click="add('experience', { company: '', role: '', start: '', end: '', details: '' })">
           <Icon name="plus" size="14" /> Add experience
         </button>
-      </div>
+      </div></Collapse>
     </div>
 
     <!-- Personal Projects -->
     <div class="sec">
       <button type="button" class="sec-head" @click="toggle('projects')">
-        <span class="sec-title"><Icon name="code" size="15" /> Personal Projects <em>{{ resume.projects.length }}</em></span>
+        <span class="sec-title"><Icon name="code" size="15" /> Personal Projects <em :key="resume.projects.length" class="pop">{{ resume.projects.length }}</em></span>
         <Icon name="chevron" size="16" class="chev" :class="{ open: open.projects }" />
       </button>
-      <div v-show="open.projects" class="sec-body">
+      <Collapse><div v-show="open.projects" class="sec-body">
         <div v-for="(p, i) in resume.projects" :key="i" class="item-card">
           <div class="row">
             <label>Project name <input v-model="p.name" placeholder="e.g. Khmer Resume Studio" /></label>
@@ -120,16 +121,16 @@ function onPhoto(e) {
         <button type="button" class="add-btn" @click="add('projects', { name: '', tech: '', status: 'In Progress', link: '', details: '' })">
           <Icon name="plus" size="14" /> Add project
         </button>
-      </div>
+      </div></Collapse>
     </div>
 
     <!-- Education -->
     <div class="sec">
       <button type="button" class="sec-head" @click="toggle('education')">
-        <span class="sec-title"><Icon name="school" size="15" /> Education <em>{{ resume.education.length }}</em></span>
+        <span class="sec-title"><Icon name="school" size="15" /> Education <em :key="resume.education.length" class="pop">{{ resume.education.length }}</em></span>
         <Icon name="chevron" size="16" class="chev" :class="{ open: open.education }" />
       </button>
-      <div v-show="open.education" class="sec-body">
+      <Collapse><div v-show="open.education" class="sec-body">
         <div v-for="(e, i) in resume.education" :key="i" class="item-card">
           <label>Degree <input v-model="e.degree" /></label>
           <label>School <input v-model="e.school" /></label>
@@ -143,16 +144,16 @@ function onPhoto(e) {
         <button type="button" class="add-btn" @click="add('education', { school: '', degree: '', start: '', end: '', details: '' })">
           <Icon name="plus" size="14" /> Add education
         </button>
-      </div>
+      </div></Collapse>
     </div>
 
     <!-- Skills -->
     <div class="sec">
       <button type="button" class="sec-head" @click="toggle('skills')">
-        <span class="sec-title"><Icon name="star" size="15" /> Skills <em>{{ resume.skills.length }}</em></span>
+        <span class="sec-title"><Icon name="star" size="15" /> Skills <em :key="resume.skills.length" class="pop">{{ resume.skills.length }}</em></span>
         <Icon name="chevron" size="16" class="chev" :class="{ open: open.skills }" />
       </button>
-      <div v-show="open.skills" class="sec-body">
+      <Collapse><div v-show="open.skills" class="sec-body">
         <div v-for="(s, i) in resume.skills" :key="i" class="row inline">
           <input v-model="s.name" placeholder="Skill" />
           <select v-model.number="s.rating" title="Level"><option v-for="n in 5" :key="n" :value="n">{{ '★'.repeat(n) }}</option></select>
@@ -161,16 +162,16 @@ function onPhoto(e) {
         <button type="button" class="add-btn" @click="add('skills', { name: '', rating: 4 })">
           <Icon name="plus" size="14" /> Add skill
         </button>
-      </div>
+      </div></Collapse>
     </div>
 
     <!-- Languages -->
     <div class="sec">
       <button type="button" class="sec-head" @click="toggle('languages')">
-        <span class="sec-title"><Icon name="translate" size="15" /> Languages <em>{{ resume.languages.length }}</em></span>
+        <span class="sec-title"><Icon name="translate" size="15" /> Languages <em :key="resume.languages.length" class="pop">{{ resume.languages.length }}</em></span>
         <Icon name="chevron" size="16" class="chev" :class="{ open: open.languages }" />
       </button>
-      <div v-show="open.languages" class="sec-body">
+      <Collapse><div v-show="open.languages" class="sec-body">
         <div v-for="(l, i) in resume.languages" :key="i" class="row inline">
           <input v-model="l.name" placeholder="Language" />
           <input v-model="l.level" placeholder="Native, Fluent…" />
@@ -180,16 +181,16 @@ function onPhoto(e) {
         <button type="button" class="add-btn" @click="add('languages', { name: '', level: '', rating: 3 })">
           <Icon name="plus" size="14" /> Add language
         </button>
-      </div>
+      </div></Collapse>
     </div>
 
     <!-- Awards -->
     <div class="sec">
       <button type="button" class="sec-head" @click="toggle('awards')">
-        <span class="sec-title"><Icon name="award" size="15" /> Awards <em>{{ resume.awards.length }}</em></span>
+        <span class="sec-title"><Icon name="award" size="15" /> Awards <em :key="resume.awards.length" class="pop">{{ resume.awards.length }}</em></span>
         <Icon name="chevron" size="16" class="chev" :class="{ open: open.awards }" />
       </button>
-      <div v-show="open.awards" class="sec-body">
+      <Collapse><div v-show="open.awards" class="sec-body">
         <div v-for="(a, i) in resume.awards" :key="i" class="item-card">
           <div class="row">
             <label style="flex: 0 0 82px">Year <input v-model="a.year" /></label>
@@ -201,16 +202,16 @@ function onPhoto(e) {
         <button type="button" class="add-btn" @click="add('awards', { year: '', title: '', details: '' })">
           <Icon name="plus" size="14" /> Add award
         </button>
-      </div>
+      </div></Collapse>
     </div>
 
     <!-- References -->
     <div class="sec">
       <button type="button" class="sec-head" @click="toggle('references')">
-        <span class="sec-title"><Icon name="people" size="15" /> References <em>{{ resume.references.length }}</em></span>
+        <span class="sec-title"><Icon name="people" size="15" /> References <em :key="resume.references.length" class="pop">{{ resume.references.length }}</em></span>
         <Icon name="chevron" size="16" class="chev" :class="{ open: open.references }" />
       </button>
-      <div v-show="open.references" class="sec-body">
+      <Collapse><div v-show="open.references" class="sec-body">
         <div v-for="(ref, i) in resume.references" :key="i" class="item-card">
           <label>Name <input v-model="ref.name" /></label>
           <div class="row">
@@ -226,7 +227,7 @@ function onPhoto(e) {
         <button type="button" class="add-btn" @click="add('references', { name: '', position: '', company: '', phone: '', email: '' })">
           <Icon name="plus" size="14" /> Add reference
         </button>
-      </div>
+      </div></Collapse>
     </div>
 
     <!-- Hobbies -->
@@ -235,9 +236,9 @@ function onPhoto(e) {
         <span class="sec-title"><Icon name="heart" size="15" /> Hobbies</span>
         <Icon name="chevron" size="16" class="chev" :class="{ open: open.hobbies }" />
       </button>
-      <div v-show="open.hobbies" class="sec-body">
+      <Collapse><div v-show="open.hobbies" class="sec-body">
         <label>Comma separated <input v-model="resume.hobbies" placeholder="Reading, Football, Travel" /></label>
-      </div>
+      </div></Collapse>
     </div>
 
     <div class="form-foot">
@@ -279,7 +280,7 @@ function onPhoto(e) {
   padding: 1px 7px;
   border-radius: 999px;
 }
-.chev { color: var(--text-dim); transition: transform .18s; }
+.chev { color: var(--text-dim); transition: transform .3s cubic-bezier(.3, .8, .3, 1); }
 .chev.open { transform: rotate(180deg); color: var(--text); }
 
 .sec-body {
@@ -323,9 +324,10 @@ function onPhoto(e) {
 .inline { align-items: center; margin-bottom: 8px; }
 .inline input { margin: 0; }
 .inline select {
-  flex: 0 0 92px;
+  flex: 0 0 98px;
   margin: 0;
-  padding: 7px 6px;
+  padding: 7px 24px 7px 8px;
+  background-position: right 7px center;
   font-size: 12px;
   color: #fbbf24;
 }
@@ -362,4 +364,14 @@ small { font-weight: 400; color: var(--text-dim); }
   font-size: 12px;
 }
 .sample-btn:hover { background: transparent; color: var(--text-muted); text-decoration: underline; }
+
+/* Entries slide in when added, and one after another when a section opens */
+@media (prefers-reduced-motion: no-preference) {
+  .item-card, .inline { animation: entry .4s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .item-card:nth-child(2), .inline:nth-child(2) { animation-delay: 50ms; }
+  .item-card:nth-child(n + 3), .inline:nth-child(n + 3) { animation-delay: 100ms; }
+  .add-btn :deep(svg) { transition: transform .3s; }
+  .add-btn:hover :deep(svg) { transform: rotate(90deg); }
+}
+@keyframes entry { from { opacity: 0; transform: translateX(-18px); } }
 </style>
