@@ -4,7 +4,6 @@ import { sample } from '../store'
 import Icon from './Icon.vue'
 
 const props = defineProps({ resume: Object })
-const r = props.resume
 
 // Collapsible sections keep the editor clean and easy to navigate.
 const open = reactive({
@@ -20,9 +19,9 @@ const open = reactive({
 })
 const toggle = key => { open[key] = !open[key] }
 
-const add = (key, item) => r[key].push(item)
-const del = (key, i) => r[key].splice(i, 1)
-const fillSample = () => { if (confirm("Replace this resume's content with sample data?")) Object.assign(r, sample()) }
+const add = (key, item) => props.resume[key].push(item)
+const del = (key, i) => props.resume[key].splice(i, 1)
+const fillSample = () => { if (confirm("Replace this resume's content with sample data?")) Object.assign(props.resume, sample()) }
 
 // Downscale uploaded photo so it stays small in localStorage.
 function onPhoto(e) {
@@ -34,7 +33,7 @@ function onPhoto(e) {
     const c = document.createElement('canvas')
     c.width = Math.round(img.width * s); c.height = Math.round(img.height * s)
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
-    r.photo = c.toDataURL('image/jpeg', 0.85)
+    props.resume.photo = c.toDataURL('image/jpeg', 0.85)
     URL.revokeObjectURL(img.src)
   }
   img.src = URL.createObjectURL(file)
@@ -52,36 +51,36 @@ function onPhoto(e) {
       </button>
       <div v-show="open.personal" class="sec-body">
         <div class="photo-row">
-          <div class="avatar" :style="r.photo ? { backgroundImage: `url(${r.photo})` } : null">
-            <Icon v-if="!r.photo" name="camera" size="22" />
+          <div class="avatar" :style="resume.photo ? { backgroundImage: `url(${resume.photo})` } : null">
+            <Icon v-if="!resume.photo" name="camera" size="22" />
           </div>
           <div class="photo-actions">
             <label class="upload">Upload photo<input type="file" accept="image/*" @change="onPhoto" hidden /></label>
-            <button v-if="r.photo" type="button" class="link" @click="r.photo = ''">Remove</button>
+            <button v-if="resume.photo" type="button" class="link" @click="resume.photo = ''">Remove</button>
           </div>
         </div>
-        <label>Full name <input v-model="r.fullName" placeholder="e.g. Sok Dara" /></label>
-        <label>Job title <input v-model="r.title" placeholder="e.g. Frontend Developer" /></label>
+        <label>Full name <input v-model="resume.fullName" placeholder="e.g. Sok Dara" /></label>
+        <label>Job title <input v-model="resume.title" placeholder="e.g. Frontend Developer" /></label>
         <div class="row">
-          <label>Email <input v-model="r.email" type="email" /></label>
-          <label>Phone <input v-model="r.phone" /></label>
+          <label>Email <input v-model="resume.email" type="email" /></label>
+          <label>Phone <input v-model="resume.phone" /></label>
         </div>
         <div class="row">
-          <label>Address <input v-model="r.address" /></label>
-          <label>Website <input v-model="r.website" /></label>
+          <label>Address <input v-model="resume.address" /></label>
+          <label>Website <input v-model="resume.website" /></label>
         </div>
-        <label>About me <textarea v-model="r.summary" rows="3" /></label>
+        <label>About me <textarea v-model="resume.summary" rows="3" /></label>
       </div>
     </div>
 
     <!-- Experience -->
     <div class="sec">
       <button type="button" class="sec-head" @click="toggle('experience')">
-        <span class="sec-title"><Icon name="work" size="15" /> Experience <em>{{ r.experience.length }}</em></span>
+        <span class="sec-title"><Icon name="work" size="15" /> Experience <em>{{ resume.experience.length }}</em></span>
         <Icon name="chevron" size="16" class="chev" :class="{ open: open.experience }" />
       </button>
       <div v-show="open.experience" class="sec-body">
-        <div v-for="(e, i) in r.experience" :key="i" class="item-card">
+        <div v-for="(e, i) in resume.experience" :key="i" class="item-card">
           <div class="row">
             <label>Position <input v-model="e.role" /></label>
             <label>Company <input v-model="e.company" /></label>
@@ -102,11 +101,11 @@ function onPhoto(e) {
     <!-- Personal Projects -->
     <div class="sec">
       <button type="button" class="sec-head" @click="toggle('projects')">
-        <span class="sec-title"><Icon name="code" size="15" /> Personal Projects <em>{{ r.projects.length }}</em></span>
+        <span class="sec-title"><Icon name="code" size="15" /> Personal Projects <em>{{ resume.projects.length }}</em></span>
         <Icon name="chevron" size="16" class="chev" :class="{ open: open.projects }" />
       </button>
       <div v-show="open.projects" class="sec-body">
-        <div v-for="(p, i) in r.projects" :key="i" class="item-card">
+        <div v-for="(p, i) in resume.projects" :key="i" class="item-card">
           <div class="row">
             <label>Project name <input v-model="p.name" placeholder="e.g. Khmer Resume Studio" /></label>
             <label>Status / Year <input v-model="p.status" placeholder="e.g. In Progress" /></label>
@@ -127,11 +126,11 @@ function onPhoto(e) {
     <!-- Education -->
     <div class="sec">
       <button type="button" class="sec-head" @click="toggle('education')">
-        <span class="sec-title"><Icon name="school" size="15" /> Education <em>{{ r.education.length }}</em></span>
+        <span class="sec-title"><Icon name="school" size="15" /> Education <em>{{ resume.education.length }}</em></span>
         <Icon name="chevron" size="16" class="chev" :class="{ open: open.education }" />
       </button>
       <div v-show="open.education" class="sec-body">
-        <div v-for="(e, i) in r.education" :key="i" class="item-card">
+        <div v-for="(e, i) in resume.education" :key="i" class="item-card">
           <label>Degree <input v-model="e.degree" /></label>
           <label>School <input v-model="e.school" /></label>
           <div class="row">
@@ -150,11 +149,11 @@ function onPhoto(e) {
     <!-- Skills -->
     <div class="sec">
       <button type="button" class="sec-head" @click="toggle('skills')">
-        <span class="sec-title"><Icon name="star" size="15" /> Skills <em>{{ r.skills.length }}</em></span>
+        <span class="sec-title"><Icon name="star" size="15" /> Skills <em>{{ resume.skills.length }}</em></span>
         <Icon name="chevron" size="16" class="chev" :class="{ open: open.skills }" />
       </button>
       <div v-show="open.skills" class="sec-body">
-        <div v-for="(s, i) in r.skills" :key="i" class="row inline">
+        <div v-for="(s, i) in resume.skills" :key="i" class="row inline">
           <input v-model="s.name" placeholder="Skill" />
           <select v-model.number="s.rating" title="Level"><option v-for="n in 5" :key="n" :value="n">{{ '★'.repeat(n) }}</option></select>
           <button type="button" class="x" @click="del('skills', i)" aria-label="Remove">✕</button>
@@ -168,11 +167,11 @@ function onPhoto(e) {
     <!-- Languages -->
     <div class="sec">
       <button type="button" class="sec-head" @click="toggle('languages')">
-        <span class="sec-title"><Icon name="translate" size="15" /> Languages <em>{{ r.languages.length }}</em></span>
+        <span class="sec-title"><Icon name="translate" size="15" /> Languages <em>{{ resume.languages.length }}</em></span>
         <Icon name="chevron" size="16" class="chev" :class="{ open: open.languages }" />
       </button>
       <div v-show="open.languages" class="sec-body">
-        <div v-for="(l, i) in r.languages" :key="i" class="row inline">
+        <div v-for="(l, i) in resume.languages" :key="i" class="row inline">
           <input v-model="l.name" placeholder="Language" />
           <input v-model="l.level" placeholder="Native, Fluent…" />
           <select v-model.number="l.rating" title="Level"><option v-for="n in 5" :key="n" :value="n">{{ '★'.repeat(n) }}</option></select>
@@ -187,11 +186,11 @@ function onPhoto(e) {
     <!-- Awards -->
     <div class="sec">
       <button type="button" class="sec-head" @click="toggle('awards')">
-        <span class="sec-title"><Icon name="award" size="15" /> Awards <em>{{ r.awards.length }}</em></span>
+        <span class="sec-title"><Icon name="award" size="15" /> Awards <em>{{ resume.awards.length }}</em></span>
         <Icon name="chevron" size="16" class="chev" :class="{ open: open.awards }" />
       </button>
       <div v-show="open.awards" class="sec-body">
-        <div v-for="(a, i) in r.awards" :key="i" class="item-card">
+        <div v-for="(a, i) in resume.awards" :key="i" class="item-card">
           <div class="row">
             <label style="flex: 0 0 82px">Year <input v-model="a.year" /></label>
             <label>Title <input v-model="a.title" /></label>
@@ -208,11 +207,11 @@ function onPhoto(e) {
     <!-- References -->
     <div class="sec">
       <button type="button" class="sec-head" @click="toggle('references')">
-        <span class="sec-title"><Icon name="people" size="15" /> References <em>{{ r.references.length }}</em></span>
+        <span class="sec-title"><Icon name="people" size="15" /> References <em>{{ resume.references.length }}</em></span>
         <Icon name="chevron" size="16" class="chev" :class="{ open: open.references }" />
       </button>
       <div v-show="open.references" class="sec-body">
-        <div v-for="(ref, i) in r.references" :key="i" class="item-card">
+        <div v-for="(ref, i) in resume.references" :key="i" class="item-card">
           <label>Name <input v-model="ref.name" /></label>
           <div class="row">
             <label>Position <input v-model="ref.position" /></label>
@@ -237,7 +236,7 @@ function onPhoto(e) {
         <Icon name="chevron" size="16" class="chev" :class="{ open: open.hobbies }" />
       </button>
       <div v-show="open.hobbies" class="sec-body">
-        <label>Comma separated <input v-model="r.hobbies" placeholder="Reading, Football, Travel" /></label>
+        <label>Comma separated <input v-model="resume.hobbies" placeholder="Reading, Football, Travel" /></label>
       </div>
     </div>
 

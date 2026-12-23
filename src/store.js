@@ -109,6 +109,7 @@ const resumeDoc = (userId, id) => doc(db, 'users', userId, 'resumes', id)
 
 let unsubscribe = null
 const pendingTimers = new Map()
+const inFlightWrites = new Map()
 
 function replaceResumes(list) {
   resumes.splice(0, resumes.length, ...list)
@@ -118,13 +119,21 @@ async function writeToCloud(r) {
   if (!isCloud()) return
   syncStatus.value = 'saving'
   syncError.value = ''
+  inFlightWrites.set(r.id, (inFlightWrites.get(r.id) || 0) + 1)
   try {
     await setDoc(resumeDoc(user.value.uid, r.id), clone(r))
-    syncStatus.value = 'saved'
+    if (pendingTimers.size === 0 && inFlightWrites.size <= 1) syncStatus.value = 'saved'
   } catch (err) {
     console.error('Firestore save failed:', err)
     syncStatus.value = 'error'
     syncError.value = formatFirestoreError(err)
+  } finally {
+    const next = (inFlightWrites.get(r.id) || 1) - 1
+    if (next <= 0) inFlightWrites.delete(r.id)
+    else inFlightWrites.set(r.id, next)
+    if (pendingTimers.size === 0 && inFlightWrites.size === 0 && syncStatus.value === 'saving') {
+      syncStatus.value = 'saved'
+    }
   }
 }
 
@@ -154,6 +163,7 @@ watch(
     }
     for (const t of pendingTimers.values()) clearTimeout(t)
     pendingTimers.clear()
+    inFlightWrites.clear()
 
     if (isFirebaseConfigured && db && u?.uid) {
       resumesLoading.value = true
@@ -186,17 +196,20 @@ watch(
           }
           migrated = true
 
-          // Preserve any item currently being edited with a pending local write
+          // Preserve any item currently being edited with a pending, in-flight, or newer local write
           const merged = docs.map(d => {
-            if (pendingTimers.has(d.id)) {
-              const existing = resumes.find(x => x.id === d.id)
-              if (existing) return existing
+            const existing = resumes.find(x => x.id === d.id)
+            if (
+              existing &&
+              (pendingTimers.has(d.id) || inFlightWrites.has(d.id) || existing.updatedAt > (d.updatedAt || 0))
+            ) {
+              return existing
             }
             return d
           })
           replaceResumes(merged)
           resumesLoading.value = false
-          if (pendingTimers.size === 0) syncStatus.value = 'saved'
+          if (pendingTimers.size === 0 && inFlightWrites.size === 0) syncStatus.value = 'saved'
         },
         err => {
           console.error('Firestore listener error:', err)
