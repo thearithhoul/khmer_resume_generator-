@@ -1,7 +1,9 @@
-import { reactive, ref, watch } from 'vue'
+import { reactive, ref, watch, nextTick } from 'vue'
 import { collection, doc, setDoc, deleteDoc, onSnapshot, query, orderBy } from 'firebase/firestore'
 import { db, isFirebaseConfigured } from './firebase'
 import { user, localMode } from './auth'
+import { navigate, route } from './router'
+import { playScreen } from './screen'
 
 // All resumes the user has built — synced with Firebase Firestore when signed in,
 // or stored in localStorage when running in local-only mode.
@@ -34,7 +36,7 @@ export const sample = () => ({
   ],
   awards: [{ year: '2023', title: 'Best Web App – Cambodia ICT Awards', details: 'Recognised for a mobile banking dashboard.' }],
   projects: [
-    { name: 'Khmer Resume Studio', tech: 'Vue 3, Vite, CSS', status: 'In Progress', link: 'github.com/sokdara/khmer-resume', details: 'Open-source bilingual Khmer & English resume builder.\nSupports 4 print-ready A4 templates and cloud sync.' },
+    { name: 'Khmer Resume Studio', tech: 'Vue 3, Vite, CSS', status: 'In Progress', link: 'github.com/sokdara/khmer-resume', details: 'Open-source bilingual Khmer & English resume builder.\nSupports print-ready A4 templates and cloud sync.' },
   ],
   references: [{ name: 'Chan Sophea', position: 'CTO', company: 'Angkor Tech', phone: '+855 98 765 432', email: 'sophea@angkortech.com' }],
   hobbies: 'Reading, Football, Traveling',
@@ -238,6 +240,31 @@ export function createResume(template = 'Elegant', data = blank()) {
   if (isCloud()) writeToCloud(r)
   else saveLocal()
   return r.id
+}
+
+// Start a resume from a template. If sign-in is needed first, hold the draft until it's done.
+let heldDraft = null
+export function startDraft(template, data) {
+  if (!user.value && !localMode.value) {
+    heldDraft = { template, data }
+    return navigate('/login')
+  }
+  playScreen({ kind: 'create', template, data })
+  navigate(`/dashboard/edit/${createResume(template, data)}`)
+}
+
+// Called after sign-in: open the held draft, or stay on the dashboard page they asked for.
+export async function resumeAfterSignIn() {
+  const draft = heldDraft
+  heldDraft = null
+  if (!draft) return route.value.startsWith('/dashboard') ? undefined : navigate('/dashboard')
+  if (!localMode.value && !user.value) {
+    await new Promise(done => {
+      const stop = watch(user, u => { if (u) { stop(); done() } })
+    })
+  }
+  await nextTick() // let the storage watcher switch to this account first
+  startDraft(draft.template, draft.data)
 }
 
 export function duplicateResume(id) {

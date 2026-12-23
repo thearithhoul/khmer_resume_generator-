@@ -2,8 +2,11 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { getResume, displayName, strength, saveResume, syncStatus } from '../../store'
 import { user } from '../../auth'
-import { templates, getTemplate } from '../../templates'
+import { getTemplate } from '../../templates'
+import { celebrate } from '../../motion'
+import CountUp from '../../components/CountUp.vue'
 import Icon from '../../components/Icon.vue'
+import TemplatePicker from '../../components/TemplatePicker.vue'
 import ResumeForm from '../../components/ResumeForm.vue'
 
 const props = defineProps({ id: String })
@@ -24,6 +27,11 @@ watch(() => resume.value?.name, (n, o) => {
     saveResume(resume.value)
   }
 })
+
+// Celebrate when the resume becomes complete.
+const score = computed(() => resume.value ? strength(resume.value.data) : 0)
+const scoreEl = ref(null)
+watch(score, (n, o) => { if (n === 100 && o > 0) celebrate(scoreEl.value) })
 
 const setTemplate = name => {
   resume.value.template = name
@@ -58,37 +66,30 @@ onBeforeUnmount(() => ro?.disconnect())
 
   <div v-else class="editor">
     <section class="panel no-print">
-      <div class="panel-top">
+      <div class="panel-top enter">
         <a href="#/dashboard" class="back"><Icon name="back" size="15" /> My resumes</a>
-        <span class="saved-pill" :class="syncStatus">
+        <span :key="syncStatus" class="saved-pill pop" :class="syncStatus">
           <Icon v-if="syncStatus === 'saved'" name="check" size="13" />
           {{ syncStatus === 'saving' ? 'Saving…' : syncStatus === 'error' ? 'Sync error' : (user ? 'Synced' : 'Saved') }}
         </span>
       </div>
 
-      <label class="name">Resume title
+      <label class="name enter" :style="{ '--i': 1 }">Resume title
         <input v-model="resume.name" :placeholder="displayName({ ...resume, name: '' })" />
       </label>
 
-      <div class="score">
+      <div class="score enter" :style="{ '--i': 1 }">
         <span>Strength</span>
-        <div class="bar"><i :style="{ width: strength(resume.data) + '%' }" /></div>
-        <b>{{ strength(resume.data) }}%</b>
+        <div class="bar"><i :style="{ width: score + '%' }" /></div>
+        <b ref="scoreEl"><CountUp :value="score" suffix="%" /></b>
       </div>
 
-      <ResumeForm :resume="resume.data" />
+      <ResumeForm class="enter" :style="{ '--i': 2 }" :resume="resume.data" />
     </section>
 
     <section class="preview">
-      <div class="toolbar no-print">
-        <div class="seg">
-          <button
-            v-for="(_, name) in templates"
-            :key="name"
-            :class="{ active: resume.template === name }"
-            @click="setTemplate(name)"
-          >{{ name }}</button>
-        </div>
+      <div class="toolbar no-print enter" :style="{ '--i': 2 }">
+        <TemplatePicker :model-value="resume.template" :resume="resume.data" @update:model-value="setTemplate" />
 
         <div class="tools-right">
           <div class="zoom-ctl">
@@ -104,7 +105,7 @@ onBeforeUnmount(() => ro?.disconnect())
       </div>
 
       <div ref="previewEl" class="fit">
-        <div class="paper" :style="{ zoom }"><component :is="current" :resume="resume.data" /></div>
+        <div class="paper enter" :style="{ zoom, '--i': 3 }"><Transition name="tpl" mode="out-in"><component :is="current" :key="resume.template" :resume="resume.data" /></Transition></div>
       </div>
     </section>
   </div>
@@ -156,7 +157,7 @@ onBeforeUnmount(() => ro?.disconnect())
   border-bottom: 1px solid var(--border);
 }
 .score .bar { flex: 1; height: 5px; background: rgba(255, 255, 255, 0.08); border-radius: 99px; overflow: hidden; }
-.score .bar i { display: block; height: 100%; background: linear-gradient(90deg, #6366f1, #34d399); transition: width .3s; }
+.score .bar i { display: block; height: 100%; background: linear-gradient(90deg, #6366f1, #34d399); transition: width .8s cubic-bezier(.2, .8, .2, 1); }
 .score b { color: var(--success); }
 
 .toolbar {
@@ -176,24 +177,6 @@ onBeforeUnmount(() => ro?.disconnect())
   border: 1px solid var(--border-strong);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
 }
-.seg {
-  display: flex;
-  gap: 3px;
-  background: var(--bg-input);
-  padding: 3px;
-  border-radius: 9px;
-  border: 1px solid var(--border);
-}
-.seg button {
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
-  padding: 5px 10px;
-  font-size: 12.5px;
-  border-radius: 6px;
-}
-.seg button:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
-.seg button.active { background: var(--accent); color: #fff; font-weight: 600; }
 
 .tools-right { display: flex; align-items: center; gap: 8px; }
 .zoom-ctl {
@@ -224,6 +207,12 @@ onBeforeUnmount(() => ro?.disconnect())
   box-shadow: 0 2px 12px var(--accent-glow);
 }
 .fit { width: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .pdf-btn:hover :deep(svg) { animation: drop .6s ease-in-out infinite; }
+  .back :deep(svg) { transition: transform .2s; }
+  .back:hover :deep(svg) { transform: translateX(-4px); }
+}
+@keyframes drop { 50% { transform: translateY(3px); } }
 
 @media (max-width: 1040px) { .editor { grid-template-columns: 1fr; height: auto; } }
 @media print {

@@ -1,14 +1,14 @@
 <script setup>
 import { ref } from 'vue'
 import { templates, templateInfo } from '../../templates'
-import { createResume, blank, sample } from '../../store'
-import { navigate } from '../../router'
+import { startDraft, blank, sample } from '../../store'
+import { vTilt } from '../../motion'
 import ResumeThumb from '../../components/ResumeThumb.vue'
 
 const useSample = ref(true)
 const previewData = sample()
 
-const start = name => navigate(`/dashboard/edit/${createResume(name, useSample.value ? sample() : blank())}`)
+const start = name => startDraft(name, useSample.value ? sample() : blank())
 </script>
 
 <template>
@@ -26,9 +26,9 @@ const start = name => navigate(`/dashboard/edit/${createResume(name, useSample.v
     </header>
 
     <div class="grid">
-      <button v-for="(_, name) in templates" :key="name" class="tpl" @click="start(name)">
+      <button v-for="(_, name, i) in templates" :key="name" class="tpl enter" :style="{ '--i': i }" @click="start(name)">
         <div class="frame">
-          <ResumeThumb :resume="previewData" :template="name" :scale="0.3" :height="300" />
+          <div v-tilt><ResumeThumb :resume="previewData" :template="name" :scale="0.3" :height="300" /></div>
         </div>
         <div class="txt">
           <div class="top-row">
@@ -36,7 +36,7 @@ const start = name => navigate(`/dashboard/edit/${createResume(name, useSample.v
             <span class="a4">A4</span>
           </div>
           <p>{{ templateInfo[name] }}</p>
-          <span class="use">Use this template →</span>
+          <span class="use">Use this template <i>→</i></span>
         </div>
       </button>
     </div>
@@ -86,7 +86,7 @@ const start = name => navigate(`/dashboard/edit/${createResume(name, useSample.v
   height: 16px;
   border-radius: 50%;
   background: #fff;
-  transition: transform .15s;
+  transition: transform .3s cubic-bezier(.3, 1.6, .5, 1);
 }
 .switch input:checked + .track { background: var(--accent); }
 .switch input:checked + .track i { transform: translateX(14px); }
@@ -111,6 +111,7 @@ const start = name => navigate(`/dashboard/edit/${createResume(name, useSample.v
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48);
 }
 .frame {
+  overflow: hidden;
   background:
     radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
     #0d1017;
@@ -133,6 +134,8 @@ const start = name => navigate(`/dashboard/edit/${createResume(name, useSample.v
 }
 .txt p { margin: 0 0 12px; font-size: 12.5px; line-height: 1.5; color: var(--text-muted); flex: 1; }
 .use { font-weight: 600; color: var(--accent-hover); font-size: 13px; }
+.use i { display: inline-block; font-style: normal; transition: transform .2s; }
+.tpl:hover .use i { transform: translateX(5px); }
 
 @media (max-width: 720px) { .new { padding: 20px; } }
 </style>

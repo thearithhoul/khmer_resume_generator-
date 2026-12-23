@@ -32,15 +32,15 @@ const logout = async () => { await signOutUser(); navigate('/') }
       <nav class="side-nav">
         <a href="#/dashboard" :class="{ active: view.section === 'history' }">
           <span class="nav-label"><Icon name="file" size="15" /> My resumes</span>
-          <em>{{ resumes.length }}</em>
+          <em :key="resumes.length" class="pop">{{ resumes.length }}</em>
         </a>
         <a href="#/dashboard/new" :class="{ active: view.section === 'new' }">
           <span class="nav-label"><Icon name="grid" size="15" /> Templates</span>
         </a>
       </nav>
 
-      <div v-if="recent.length" class="recent-wrap">
-        <h4>Recent</h4>
+      <TransitionGroup v-if="recent.length" name="recent" tag="div" class="recent-wrap">
+        <h4 key="title">Recent</h4>
         <a
           v-for="r in recent"
           :key="r.id"
@@ -51,7 +51,7 @@ const logout = async () => { await signOutUser(); navigate('/') }
           <span class="r-name">{{ displayName(r) }}</span>
           <small>{{ r.template }} · {{ timeAgo(r.updatedAt) }}</small>
         </a>
-      </div>
+      </TransitionGroup>
 
       <div class="side-foot">
         <div class="cloud-status">
@@ -75,7 +75,9 @@ const logout = async () => { await signOutUser(); navigate('/') }
         <span>⚠ {{ syncError }}</span>
         <button type="button" @click="syncError = ''">Dismiss</button>
       </div>
-      <component :is="view.comp" :id="view.id" :key="view.id || view.section" />
+      <Transition name="view" mode="out-in">
+        <component :is="view.comp" :id="view.id" :key="view.id || view.section" />
+      </Transition>
     </main>
   </div>
 </template>
@@ -112,8 +114,22 @@ const logout = async () => { await signOutUser(); navigate('/') }
 }
 .new-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 22px rgba(99, 102, 241, 0.45); }
 
-.side-nav { display: flex; flex-direction: column; gap: 4px; }
+.side-nav { position: relative; display: flex; flex-direction: column; gap: 4px; }
+/* One highlight that slides between the two links */
+.side-nav::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(50% - 2px);
+  border-radius: 9px;
+  background: var(--accent-soft);
+  opacity: 0;
+  transition: transform .35s cubic-bezier(.3, 1.2, .4, 1), opacity .2s;
+}
+.side-nav:has(.active)::before { opacity: 1; }
+.side-nav:has(a:last-child.active)::before { transform: translateY(calc(100% + 4px)); }
 .side-nav a {
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -127,7 +143,7 @@ const logout = async () => { await signOutUser(); navigate('/') }
 }
 .nav-label { display: inline-flex; align-items: center; gap: 9px; }
 .side-nav a:hover { background: var(--bg-hover); color: var(--text); }
-.side-nav a.active { background: var(--accent-soft); color: #c7d2fe; font-weight: 600; }
+.side-nav a.active { background: transparent; color: #c7d2fe; font-weight: 600; }
 .side-nav em {
   font-style: normal;
   font-size: 11px;
@@ -161,6 +177,13 @@ const logout = async () => { await signOutUser(); navigate('/') }
 .recent.active { background: var(--bg-card); color: var(--text); box-shadow: inset 2px 0 0 var(--accent); }
 .r-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .recent small { font-size: 11px; color: var(--text-dim); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .recent-move, .recent-enter-active { transition: transform .4s cubic-bezier(.2, .8, .2, 1), opacity .3s; }
+  .recent-enter-from { opacity: 0; transform: translateX(-20px); }
+  .new-btn :deep(svg) { transition: transform .35s; }
+  .new-btn:hover :deep(svg) { transform: rotate(180deg); }
+}
 
 .side-foot {
   margin-top: auto;

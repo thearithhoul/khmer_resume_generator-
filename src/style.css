@@ -142,6 +142,16 @@ input, textarea, select {
   font-size: 13px;
   transition: border-color .15s, box-shadow .15s;
 }
+/* Same look as the inputs, instead of the operating system's own dropdown */
+select {
+  appearance: none;
+  padding-right: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%239aa3b5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  background-size: 12px;
+  cursor: pointer;
+}
 input::placeholder, textarea::placeholder { color: var(--text-dim); }
 input:focus, textarea:focus, select:focus {
   outline: none;
@@ -182,6 +192,13 @@ button.link {
 }
 button.link:hover { background: none; color: #fca5a5; }
 
+/* Keep template colors when printing or saving as PDF */
+.paper, .paper * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+/* Page setup the templates opt into: edge-to-edge color, or repeating top/bottom margins */
+@page resume-bleed { size: A4; margin: 0; }
+@page resume-text { size: A4; margin: 14mm 0; }
+
 /* Studio preview canvas */
 .preview {
   overflow: auto;
@@ -211,5 +228,31 @@ button.link:hover { background: none; color: #fca5a5; }
   html { color-scheme: light; }
   body { background: #fff !important; color: #000; }
   .preview { padding: 0 !important; background: #fff !important; overflow: visible !important; }
-  .paper { box-shadow: none !important; width: 100% !important; margin: 0 !important; border-radius: 0 !important; }
+  .paper { min-height: 0 !important; box-shadow: none !important; width: 100% !important; margin: 0 !important; border-radius: 0 !important; }
 }
+
+/* Dashboard motion */
+@media (prefers-reduced-motion: no-preference) {
+  /* Add class "enter" and set --i to stagger items as a page opens */
+  .enter { animation: enter .55s calc(min(var(--i, 0), 12) * 45ms) cubic-bezier(.2, .8, .2, 1) backwards; }
+  /* Hold entrances until the full-screen moment is over */
+  .screen-on .enter { animation-play-state: paused; }
+  .view-enter-active { transition: opacity .25s, transform .35s cubic-bezier(.2, .8, .2, 1); }
+  .view-leave-active { transition: opacity .13s; }
+  .view-enter-from { opacity: 0; transform: translateY(12px); }
+  .view-leave-to { opacity: 0; }
+  .screen-leave-active { transition: opacity .4s, transform .4s cubic-bezier(.5, 0, .8, .4); }
+  .screen-leave-to { opacity: 0; transform: scale(1.08); }
+  .tpl-enter-active { transition: opacity .25s, transform .4s cubic-bezier(.2, .8, .2, 1); }
+  .tpl-leave-active { transition: opacity .12s; }
+  .tpl-enter-from { opacity: 0; transform: translateY(26px); }
+  .tpl-leave-to { opacity: 0; }
+}
+@keyframes enter { from { opacity: 0; transform: translateY(26px); } }
+.confetti { position: fixed; z-index: 90; width: 7px; height: 11px; border-radius: 1px; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .pop { animation: pop .4s cubic-bezier(.3, 1.6, .5, 1); }
+  button:active:not(:disabled) { scale: .97; }
+}
+@keyframes pop { from { transform: scale(.6); } }
+@keyframes float { 50% { translate: 0 -14px; } }
