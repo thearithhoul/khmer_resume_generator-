@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <strong>4 A4 Templates · Bilingual Khmer &amp; English · Real-time Preview · One-Click PDF Export · Firebase Cloud Sync · Offline Local Mode · Resume Strength Score</strong>
+  <strong>25 A4 Templates · Bilingual Khmer &amp; English · Real-time Preview · One-Click PDF Export · Firebase Cloud Sync · Offline Local Mode · Resume Strength Score</strong>
 </p>
 
 <p align="center">
@@ -83,3 +83,9 @@ npm run build
 ## Contributing
 
 Issues and pull requests are welcome! Feel free to open an issue for bugs, new templates, or feature ideas.
+
+## Template credits
+
+The Angkor, Minimal, Scholar, Mekong, Violet, Horizon, Timeline, Frame, Ledger, Editorial, Copper, Rose, Formal and Phnom layouts are adapted from templates in [Reactive Resume](https://github.com/reactive-resume/reactive-resume) (MIT License, © Amruth Pillai).
+
+Halo, Poster, Studio, Signal, Outline, Amber and Midnight are original layouts informed by resume styles popular on Dribbble.

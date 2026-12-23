@@ -30,6 +30,8 @@ const setTemplate = name => {
   resume.value.updatedAt = Date.now()
   saveResume(resume.value)
 }
+const names = Object.keys(templates)
+const stepTemplate = d => setTemplate(names[(names.indexOf(resume.value.template) + d + names.length) % names.length])
 const print = () => window.print()
 
 // Auto-fit A4 preview to pane width, with optional manual zoom override.
@@ -81,13 +83,12 @@ onBeforeUnmount(() => ro?.disconnect())
 
     <section class="preview">
       <div class="toolbar no-print">
-        <div class="seg">
-          <button
-            v-for="(_, name) in templates"
-            :key="name"
-            :class="{ active: resume.template === name }"
-            @click="setTemplate(name)"
-          >{{ name }}</button>
+        <div class="picker">
+          <button type="button" aria-label="Previous template" @click="stepTemplate(-1)">‹</button>
+          <select :value="resume.template" aria-label="Template" @change="setTemplate($event.target.value)">
+            <option v-for="name in names" :key="name" :value="name">{{ name }}</option>
+          </select>
+          <button type="button" aria-label="Next template" @click="stepTemplate(1)">›</button>
         </div>
 
         <div class="tools-right">
@@ -176,24 +177,9 @@ onBeforeUnmount(() => ro?.disconnect())
   border: 1px solid var(--border-strong);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
 }
-.seg {
-  display: flex;
-  gap: 3px;
-  background: var(--bg-input);
-  padding: 3px;
-  border-radius: 9px;
-  border: 1px solid var(--border);
-}
-.seg button {
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
-  padding: 5px 10px;
-  font-size: 12.5px;
-  border-radius: 6px;
-}
-.seg button:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
-.seg button.active { background: var(--accent); color: #fff; font-weight: 600; }
+.picker { display: flex; align-items: center; gap: 6px; }
+.picker select { width: 170px; margin: 0; font-weight: 600; }
+.picker button { width: 36px; height: 36px; padding: 0; font-size: 18px; line-height: 1; }
 
 .tools-right { display: flex; align-items: center; gap: 8px; }
 .zoom-ctl {

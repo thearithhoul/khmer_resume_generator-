@@ -2,15 +2,23 @@
 import { computed } from 'vue'
 import { route, navigate } from './router'
 import { user, authReady, localMode, signOutUser } from './auth'
+import { resumes, resumesLoading } from './store'
 import { isFirebaseConfigured } from './firebase'
 import HomePage from './pages/HomePage.vue'
 import DashboardPage from './pages/DashboardPage.vue'
 import AuthPage from './pages/AuthPage.vue'
 import Icon from './components/Icon.vue'
+import DashboardLoading from './components/DashboardLoading.vue'
 
 const isDash = computed(() => route.value.startsWith('/dashboard'))
 const isLogin = computed(() => route.value === '/login')
 const needsAuth = computed(() => isDash.value && !user.value && !localMode.value)
+
+// One loading screen covers both the session check and the first fetch of resumes.
+// The template picker needs no saved data, so it only waits for the session.
+const dashLoading = computed(() => isDash.value && (
+  !authReady.value || (resumesLoading.value && !resumes.length && route.value !== '/dashboard/new')
+))
 
 const page = computed(() => {
   if (isLogin.value || needsAuth.value) return AuthPage
@@ -64,7 +72,7 @@ async function logout() {
     </div>
   </nav>
 
-  <div v-if="isDash && !authReady" class="auth-loading">Checking session…</div>
+  <DashboardLoading v-if="dashLoading" :message="route.startsWith('/dashboard/edit') ? 'Opening your resume' : 'Loading your resumes'" />
   <component v-else :is="page" />
 </template>
 
@@ -103,12 +111,5 @@ async function logout() {
   border-color: var(--border);
 }
 .signout-btn:hover { color: var(--text); background: var(--bg-hover); }
-.auth-loading {
-  height: calc(100vh - 60px);
-  display: grid;
-  place-items: center;
-  color: var(--text-muted);
-  font-size: 14px;
-}
 @media (max-width: 720px) { .user-chip { display: none; } }
 </style>

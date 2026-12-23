@@ -17,5 +17,5 @@ const comp = computed(() => getTemplate(props.template))
 
 <style scoped>
 .thumb { position: relative; overflow: hidden; background: #fff; border-radius: 4px; flex-shrink: 0; }
-.sheet { position: absolute; top: 0; left: 0; width: 210mm; min-height: 297mm; background: #fff; transform-origin: top left; pointer-events: none; }
+.sheet { text-align: left; position: absolute; top: 0; left: 0; width: 210mm; min-height: 297mm; background: #fff; transform-origin: top left; pointer-events: none; }
 </style>

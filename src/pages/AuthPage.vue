@@ -1,16 +1,16 @@
 <script setup>
 import { isFirebaseConfigured } from '../firebase'
 import { authLoading, authError, localMode, signInWithGoogle } from '../auth'
-import { navigate } from '../router'
+import { resumeAfterSignIn } from '../store'
 
 async function google() {
   const ok = await signInWithGoogle()
-  if (ok) navigate('/dashboard')
+  if (ok) await resumeAfterSignIn()
 }
 
 function useLocal() {
   localMode.value = true
-  navigate('/dashboard')
+  resumeAfterSignIn()
 }
 </script>
 

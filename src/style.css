@@ -182,6 +182,13 @@ button.link {
 }
 button.link:hover { background: none; color: #fca5a5; }
 
+/* Keep template colors when printing or saving as PDF */
+.paper, .paper * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+/* Page setup the templates opt into: edge-to-edge color, or repeating top/bottom margins */
+@page resume-bleed { size: A4; margin: 0; }
+@page resume-text { size: A4; margin: 14mm 0; }
+
 /* Studio preview canvas */
 .preview {
   overflow: auto;
@@ -211,5 +218,5 @@ button.link:hover { background: none; color: #fca5a5; }
   html { color-scheme: light; }
   body { background: #fff !important; color: #000; }
   .preview { padding: 0 !important; background: #fff !important; overflow: visible !important; }
-  .paper { box-shadow: none !important; width: 100% !important; margin: 0 !important; border-radius: 0 !important; }
+  .paper { min-height: 0 !important; box-shadow: none !important; width: 100% !important; margin: 0 !important; border-radius: 0 !important; }
 }
