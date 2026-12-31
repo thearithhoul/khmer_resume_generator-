@@ -11,6 +11,14 @@ export const nameParts = n => {
   return w.length > 1 ? [w.slice(0, -1).join(' '), w[w.length - 1]] : [w[0] || '', '']
 }
 export const join = (parts, sep = ' · ') => parts.filter(Boolean).join(sep)
+// Wide letter spacing pulls Khmer syllables apart, so templates turn it off for Khmer text.
+export const isKhmer = t => /[\u1780-\u17ff]/.test(t || '')
+// Font size for a large name: `max`, or smaller when its longest word would not fit on one line.
+// `room` is the line width divided by the average letter width of the font.
+export const fitName = (name, max, room) => {
+  const longest = Math.max(1, ...(name || '').split(/[\s-]+/).filter(w => !isKhmer(w)).map(w => w.length))
+  return `${Math.max(24, Math.min(max, room / longest))}px`
+}
 
 const hasText = (o, keys) => keys.some(k => (o[k] || '').trim())
 
