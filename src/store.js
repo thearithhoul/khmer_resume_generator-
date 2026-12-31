@@ -4,6 +4,7 @@ import { db, isFirebaseConfigured } from './firebase'
 import { user, localMode } from './auth'
 import { navigate, route } from './router'
 import { playScreen } from './screen'
+import { resolveTemplate } from './templates'
 
 // All resumes the user has built — synced with Firebase Firestore when signed in,
 // or stored in localStorage when running in local-only mode.
@@ -49,8 +50,6 @@ export const blank = () => ({
   skills: [], languages: [], awards: [], projects: [], references: [], hobbies: '',
 })
 
-const LEGACY_TEMPLATES = { Modern: 'Corporate', Classic: 'Executive', Creative: 'Professional' }
-
 function normalize(d) {
   const b = blank()
   const out = { ...(d || {}) }
@@ -66,13 +65,13 @@ const clone = v => JSON.parse(JSON.stringify(v))
 
 function make(data, template = 'Elegant', name = '') {
   const now = Date.now()
-  return { id: uid(), name, template: LEGACY_TEMPLATES[template] || template, createdAt: now, updatedAt: now, data: normalize(data) }
+  return { id: uid(), name, template: resolveTemplate(template), createdAt: now, updatedAt: now, data: normalize(data) }
 }
 
 function loadLocal() {
   try {
     const list = JSON.parse(localStorage.getItem(KEY))
-    if (Array.isArray(list)) return list.map(r => ({ ...r, template: LEGACY_TEMPLATES[r.template] || r.template, data: normalize(r.data) }))
+    if (Array.isArray(list)) return list.map(r => ({ ...r, template: resolveTemplate(r.template), data: normalize(r.data) }))
   } catch {}
   try {
     const old = JSON.parse(localStorage.getItem(LEGACY_KEY))
@@ -181,7 +180,7 @@ watch(
             return {
               ...raw,
               id: d.id,
-              template: LEGACY_TEMPLATES[raw.template] || raw.template || 'Elegant',
+              template: resolveTemplate(raw.template),
               data: normalize(raw.data),
             }
           })
