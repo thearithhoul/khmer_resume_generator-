@@ -10,7 +10,7 @@ const { experience, education, projects, awards, skills, langs, refs, hobbies } 
 
 const TITLES = { summary: 'Summary', experience: 'Experience', education: 'Education', projects: 'Projects', awards: 'Awards', skills: 'Skills', languages: 'Languages', references: 'References', interests: 'Interests' }
 const KHMER = { summary: 'អំពីខ្ញុំ', experience: 'បទពិសោធន៍ការងារ', education: 'ការអប់រំ', projects: 'គម្រោង', awards: 'ពានរង្វាន់', skills: 'ជំនាញ', languages: 'ភាសា', references: 'អ្នកធានា', interests: 'ចំណូលចិត្ត' }
-const ICONS = { summary: 'user', experience: 'work', education: 'school', projects: 'code', awards: 'award', skills: 'star', languages: 'translate', references: 'people', interests: 'heart' }
+const ICONS = { summary: 'user', experience: 'work', education: 'school', projects: 'code', awards: 'award', skills: 'puzzle', languages: 'translate', references: 'people', interests: 'heart' }
 
 const entries = {
   experience: () => experience.value.map(e => ({ title: e.role || e.company, sub: e.role ? e.company : '', when: range(e), details: e.details })),

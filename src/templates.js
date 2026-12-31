@@ -10,6 +10,7 @@ import MidnightTemplate from './components/templates/MidnightTemplate.vue'
 import RibbonTemplate from './components/templates/RibbonTemplate.vue'
 import SageTemplate from './components/templates/SageTemplate.vue'
 import SandTemplate from './components/templates/SandTemplate.vue'
+import HarborTemplate from './components/templates/HarborTemplate.vue'
 
 export const templates = {
   Elegant: ElegantTemplate,
@@ -22,6 +23,7 @@ export const templates = {
   Midnight: MidnightTemplate,
   Sand: SandTemplate,
   Editorial: EditorialTemplate,
+  Harbor: HarborTemplate,
   Amber: AmberTemplate,
   Professional: ProfessionalTemplate,
 }
@@ -37,6 +39,7 @@ export const templateInfo = {
   Midnight: 'Dark page with gold accents. Best sent as a PDF.',
   Sand: 'Warm beige column with a framed photo and a centered name.',
   Editorial: 'A large opening paragraph, like a magazine page.',
+  Harbor: 'Navy column, bold two-line name, and a dotted timeline.',
   Amber: 'Tall condensed name beside an amber photo strip.',
   Professional: 'Diagonal accent header with a vertical timeline.',
 }

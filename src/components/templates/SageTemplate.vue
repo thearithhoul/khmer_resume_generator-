@@ -1,13 +1,10 @@
 <script setup>
 import ResumeSections from './ResumeSections.vue'
-import { initials, useSections } from './shared'
+import { initials, isKhmer, useSections } from './shared'
 import LinkText from './LinkText.vue'
 
 const props = defineProps({ resume: Object })
 const { contact } = useSections(props)
-
-// Wide letter spacing pulls Khmer syllables apart
-const khmer = t => /[\u1780-\u17ff]/.test(t || '')
 
 // Dotted ring in the footer: rows of dots that shrink towards one side
 const dots = [26, 32, 38, 44].flatMap((r, ring) => Array.from({ length: 30 }, (_, i) => {
@@ -24,8 +21,8 @@ const dots = [26, 32, 38, 44].flatMap((r, ring) => Array.from({ length: 30 }, (_
     </div>
     <header>
       <div class="photo"><img v-if="resume.photo" :src="resume.photo" alt="" /><span v-else>{{ initials(resume.fullName) || 'CV' }}</span></div>
-      <h1 :class="{ tight: khmer(resume.fullName) }">{{ resume.fullName }}</h1>
-      <p class="role" :class="{ tight: khmer(resume.title) }">{{ resume.title }}</p>
+      <h1 :class="{ tight: isKhmer(resume.fullName) }">{{ resume.fullName }}</h1>
+      <p class="role" :class="{ tight: isKhmer(resume.title) }">{{ resume.title }}</p>
       <ResumeSections :resume="resume" :show="['summary']" :titles="{ summary: 'About Me' }" icons />
     </header>
     <aside>
