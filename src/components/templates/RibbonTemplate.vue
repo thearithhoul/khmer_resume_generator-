@@ -10,6 +10,7 @@ const { contact } = useSections(props)
 
 <template>
   <div class="tpl">
+    <div class="backdrop" aria-hidden="true"><i /></div>
     <aside>
       <div class="photo"><img v-if="resume.photo" :src="resume.photo" alt="" /><span v-else>{{ initials(resume.fullName) || 'CV' }}</span></div>
       <section v-if="contact.length" class="reach">
@@ -34,8 +35,9 @@ const { contact } = useSections(props)
   --navy: #20364f;
   --blue: #2f5174;
   --fold: 24px; /* how far the ribbons wrap over the sidebar */
+  position: relative;
+  isolation: isolate;
   min-height: 297mm;
-  background: linear-gradient(125deg, #f7f7f8 0 38%, #ececee 52%, #f8f8f9 66%, #efeff1);
   color: #2b3440;
   font-family: 'Poppins', 'Noto Sans Khmer', sans-serif;
   font-size: 12px;
@@ -45,7 +47,12 @@ const { contact } = useSections(props)
   padding: 26px 28px;
 }
 p { margin: 0; }
-aside { background: var(--navy); color: #e8edf3; padding: 36px 40px 26px 26px; }
+
+/* Page background and navy column */
+.backdrop { position: absolute; z-index: -1; inset: 0; background: linear-gradient(125deg, #f7f7f8 0 38%, #ececee 52%, #f8f8f9 66%, #efeff1); }
+.backdrop i { position: absolute; left: 28px; top: 26px; bottom: 26px; width: 300px; background: var(--navy); }
+
+aside { color: #e8edf3; padding: 36px 40px 26px 26px; }
 main { min-width: 0; }
 
 .photo { width: 196px; height: 196px; margin: 0 auto 28px; border: 5px solid #fff; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--blue); color: #fff; font-size: 56px; font-weight: 600; }
@@ -75,6 +82,9 @@ main :deep(.rs-body) { padding: 0 14px 0 32px; }
 main :deep(b) { color: var(--navy); font-weight: 700; }
 main :deep(.rs-when) { color: #56616e; }
 
-/* Repeat the outer margin on every printed page */
-@media print { .tpl { page: resume-bleed; min-height: 296mm; -webkit-box-decoration-break: clone; box-decoration-break: clone; } }
+/* Repeat the outer margin on every printed page. A fixed backdrop repeats too, all the way to the bottom. */
+@media print {
+  .tpl { page: resume-bleed; min-height: 296mm; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .backdrop { position: fixed; }
+}
 </style>
