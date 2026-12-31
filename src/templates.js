@@ -8,6 +8,7 @@ import EditorialTemplate from './components/templates/EditorialTemplate.vue'
 import PhnomTemplate from './components/templates/PhnomTemplate.vue'
 import MidnightTemplate from './components/templates/MidnightTemplate.vue'
 import RibbonTemplate from './components/templates/RibbonTemplate.vue'
+import SageTemplate from './components/templates/SageTemplate.vue'
 
 export const templates = {
   Elegant: ElegantTemplate,
@@ -16,6 +17,7 @@ export const templates = {
   Corporate: CorporateTemplate,
   Ribbon: RibbonTemplate,
   Outline: OutlineTemplate,
+  Sage: SageTemplate,
   Midnight: MidnightTemplate,
   Editorial: EditorialTemplate,
   Amber: AmberTemplate,
@@ -29,6 +31,7 @@ export const templateInfo = {
   Corporate: 'Deep navy sidebar, pill headers, and dot ratings.',
   Ribbon: 'Navy sidebar with a round photo and folded blue ribbons.',
   Outline: 'Black and white, with rounded boxes and skill pills.',
+  Sage: 'Sage green header with a large round photo and grey side column.',
   Midnight: 'Dark page with gold accents. Best sent as a PDF.',
   Editorial: 'A large opening paragraph, like a magazine page.',
   Amber: 'Tall condensed name beside an amber photo strip.',
