@@ -5,7 +5,7 @@ import LinkText from './LinkText.vue'
 import Icon from '../Icon.vue'
 
 // Renders the listed sections in order. Templates only decide placement and styling.
-const props = defineProps({ resume: Object, show: Array, titles: Object, khmer: Boolean, chips: Boolean, bullets: Boolean, icons: Boolean })
+const props = defineProps({ resume: Object, show: Array, titles: Object, khmer: Boolean, chips: Boolean, bullets: Boolean, icons: Boolean, oneLine: Boolean })
 const { experience, education, projects, awards, skills, langs, refs, hobbies } = useSections(props)
 
 const TITLES = { summary: 'Summary', experience: 'Experience', education: 'Education', projects: 'Projects', awards: 'Awards', skills: 'Skills', languages: 'Languages', references: 'References', interests: 'Interests' }
@@ -13,7 +13,8 @@ const KHMER = { summary: 'អំពីខ្ញុំ', experience: 'បទព�
 const ICONS = { summary: 'user', experience: 'work', education: 'school', projects: 'code', awards: 'award', skills: 'puzzle', languages: 'translate', references: 'people', interests: 'heart' }
 
 const entries = {
-  experience: () => experience.value.map(e => ({ title: e.role || e.company, sub: e.role ? e.company : '', when: range(e), details: e.details })),
+  // oneLine: "Role, Company" as a single title
+  experience: () => experience.value.map(e => ({ title: props.oneLine ? join([e.role, e.company], ', ') : e.role || e.company, sub: e.role && !props.oneLine ? e.company : '', when: range(e), details: e.details })),
   education: () => education.value.map(e => ({ title: e.degree || e.school, sub: e.degree ? e.school : '', when: range(e), details: e.details, plain: true })),
   projects: () => projects.value.map(p => ({ title: p.name, sub: [{ text: p.tech }, { text: p.link, as: 'url' }].filter(x => x.text), when: p.status, details: p.details })),
   awards: () => awards.value.map(a => ({ title: a.title, when: a.year, details: a.details, plain: true })),

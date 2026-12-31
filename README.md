@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <strong>14 A4 Templates · Bilingual Khmer &amp; English · Real-time Preview · One-Click PDF Export · Firebase Cloud Sync · Offline Local Mode · Resume Strength Score</strong>
+  <strong>16 A4 Templates · Bilingual Khmer &amp; English · Real-time Preview · One-Click PDF Export · Firebase Cloud Sync · Offline Local Mode · Resume Strength Score</strong>
 </p>
 
 <p align="center">

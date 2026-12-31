@@ -1,8 +1,9 @@
 <script setup>
 import { computed } from 'vue'
 import Icon from '../Icon.vue'
+import RefGrid from './RefGrid.vue'
 import ResumeSections from './ResumeSections.vue'
-import { fitName, initials, isKhmer, join, nameParts, useSections } from './shared'
+import { fitName, initials, isKhmer, nameParts, useSections } from './shared'
 import LinkText from './LinkText.vue'
 
 const props = defineProps({ resume: Object })
@@ -30,14 +31,7 @@ const name = computed(() => nameParts(props.resume.fullName).filter(Boolean))
       <ResumeSections :resume="resume" :show="['summary', 'experience', 'projects', 'awards']" :titles="{ summary: 'About Me' }" icons />
       <section v-if="refs.length" class="rs">
         <h3><Icon name="people" /><span>References</span></h3>
-        <div class="refs">
-          <div v-for="(r, i) in refs" :key="i" class="ref">
-            <b>{{ r.name }}</b>
-            <p>{{ join([r.company, r.position], ' / ') }}</p>
-            <p v-if="r.phone" class="reach"><strong>Phone:</strong> <LinkText :text="r.phone" as="phone" /></p>
-            <p v-if="r.email" class="reach"><strong>Email:</strong> <LinkText :text="r.email" /></p>
-          </div>
-        </div>
+        <RefGrid :refs="refs" />
       </section>
     </main>
   </div>
@@ -113,12 +107,6 @@ main :deep(.rs-item ul), main :deep(.rs-line) { grid-column: 1 / -1; color: #454
 main :deep(.rs-item ul) { list-style: none; padding: 0; }
 main :deep(.rs-item li) { margin-bottom: 1px; }
 main :deep(.rs-summary p) { font-family: 'Lato', 'Noto Sans Khmer', sans-serif; line-height: 1.4; }
-
-.refs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; }
-.ref { min-width: 0; break-inside: avoid; overflow-wrap: anywhere; }
-.ref b { font-size: 15.5px; font-weight: 700; }
-.reach { font-size: 11px; line-height: 1.6; }
-.reach strong { font-size: 10px; font-weight: 700; }
 
 /* A fixed backdrop repeats on every printed page, all the way to the bottom */
 @media print {
