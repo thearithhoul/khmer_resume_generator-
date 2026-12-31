@@ -9,7 +9,7 @@ const comp = computed(() => getTemplate(props.template))
 
 <template>
   <div class="thumb" :style="{ width: `calc(210mm * ${scale})`, height: height ? height + 'px' : `calc(297mm * ${scale})` }">
-    <div class="sheet" :style="{ transform: `scale(${scale})` }">
+    <div class="sheet" inert :style="{ transform: `scale(${scale})` }">
       <component :is="comp" :resume="resume" />
     </div>
   </div>

@@ -68,7 +68,7 @@ function onPhoto(e) {
         </div>
         <div class="row">
           <label>Address <input v-model="resume.address" /></label>
-          <label>Website <input v-model="resume.website" /></label>
+          <label>Website <input v-model="resume.website" placeholder="e.g. sokdara.dev" /></label>
         </div>
         <label>About me <textarea v-model="resume.summary" rows="3" /></label>
       </div></Collapse>

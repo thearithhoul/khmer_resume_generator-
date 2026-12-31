@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import Icon from '../Icon.vue'
 import { lines, range, initials, commaList, filled } from './shared'
+import LinkText from './LinkText.vue'
 
 const props = defineProps({ resume: Object })
 const skills = computed(() => filled(props.resume.skills, 'name'))
@@ -32,9 +33,9 @@ const hobbies = computed(() => commaList(props.resume.hobbies))
         <section v-if="resume.address || resume.phone || resume.email || resume.website">
           <h3>Contacts</h3>
           <p v-if="resume.address">{{ resume.address }}</p>
-          <p v-if="resume.phone"><b>Phone:</b> {{ resume.phone }}</p>
-          <p v-if="resume.email"><b>Mail:</b> {{ resume.email }}</p>
-          <p v-if="resume.website"><b>Web:</b> {{ resume.website }}</p>
+          <p v-if="resume.phone"><b>Phone:</b> <LinkText :text="resume.phone" as="phone" /></p>
+          <p v-if="resume.email"><b>Mail:</b> <LinkText :text="resume.email" /></p>
+          <p v-if="resume.website"><b>Web:</b> <LinkText :text="resume.website" as="url" /></p>
         </section>
 
         <section v-if="langs.length">
@@ -59,8 +60,8 @@ const hobbies = computed(() => commaList(props.resume.hobbies))
             <b>{{ ref.name }}</b>
             <div v-if="ref.position">{{ ref.position }}</div>
             <div v-if="ref.company" class="co">{{ ref.company }}</div>
-            <div v-if="ref.email">Mail: {{ ref.email }}</div>
-            <div v-if="ref.phone">Phone: {{ ref.phone }}</div>
+            <div v-if="ref.email">Mail: <LinkText :text="ref.email" /></div>
+            <div v-if="ref.phone">Phone: <LinkText :text="ref.phone" as="phone" /></div>
           </div>
         </section>
 
@@ -75,7 +76,7 @@ const hobbies = computed(() => commaList(props.resume.hobbies))
       <main>
         <section v-if="resume.summary">
           <div class="pill"><Icon name="user" size="15" /><span>Profile</span></div>
-          <p class="summary">{{ resume.summary }}</p>
+          <p class="summary"><LinkText :text="resume.summary" /></p>
         </section>
 
         <section v-if="resume.education.length">
@@ -85,7 +86,7 @@ const hobbies = computed(() => commaList(props.resume.hobbies))
             <div class="content">
               <b>{{ e.degree }}</b>
               <div class="sub">{{ e.school }}</div>
-              <p v-if="e.details">{{ e.details }}</p>
+              <p v-if="e.details"><LinkText :text="e.details" /></p>
             </div>
           </div>
         </section>
@@ -98,7 +99,7 @@ const hobbies = computed(() => commaList(props.resume.hobbies))
               <b class="upper">{{ e.role }}</b>
               <div class="sub">{{ e.company }}</div>
               <ul v-if="lines(e.details).length" class="bullets">
-                <li v-for="(l, j) in lines(e.details)" :key="j">{{ l }}</li>
+                <li v-for="(l, j) in lines(e.details)" :key="j"><LinkText :text="l" /></li>
               </ul>
             </div>
           </div>
@@ -110,9 +111,9 @@ const hobbies = computed(() => commaList(props.resume.hobbies))
             <div class="ribbon">{{ p.status || 'Project' }}</div>
             <div class="content">
               <b class="upper">{{ p.name }}</b>
-              <div v-if="p.tech || p.link" class="sub">{{ [p.tech, p.link].filter(Boolean).join(' · ') }}</div>
+              <div v-if="p.tech || p.link" class="sub"><LinkText :text="[p.tech, { text: p.link, as: 'url' }]" /></div>
               <ul v-if="lines(p.details).length" class="bullets">
-                <li v-for="(l, j) in lines(p.details)" :key="j">{{ l }}</li>
+                <li v-for="(l, j) in lines(p.details)" :key="j"><LinkText :text="l" /></li>
               </ul>
             </div>
           </div>
@@ -124,7 +125,7 @@ const hobbies = computed(() => commaList(props.resume.hobbies))
             <div class="ribbon">{{ a.year || '—' }}</div>
             <div class="content">
               <b>{{ a.title }}</b>
-              <p v-if="a.details">{{ a.details }}</p>
+              <p v-if="a.details"><LinkText :text="a.details" /></p>
             </div>
           </div>
         </section>

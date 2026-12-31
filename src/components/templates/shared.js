@@ -27,10 +27,10 @@ export function useSections(props) {
     refs: computed(() => filled(r().references, 'name')),
     hobbies: computed(() => commaList(r().hobbies)),
     contact: computed(() => [
-      { icon: 'phone', text: r().phone },
+      { icon: 'phone', text: r().phone, as: 'phone' },
       { icon: 'mail', text: r().email },
       { icon: 'pin', text: r().address },
-      { icon: 'globe', text: r().website },
+      { icon: 'globe', text: r().website, as: 'url' },
     ].filter(c => (c.text || '').trim())),
   }
 }
