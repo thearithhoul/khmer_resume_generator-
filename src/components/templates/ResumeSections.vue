@@ -2,13 +2,15 @@
 import { computed } from 'vue'
 import { lines, range, join, useSections } from './shared'
 import LinkText from './LinkText.vue'
+import Icon from '../Icon.vue'
 
 // Renders the listed sections in order. Templates only decide placement and styling.
-const props = defineProps({ resume: Object, show: Array, titles: Object, khmer: Boolean, chips: Boolean })
+const props = defineProps({ resume: Object, show: Array, titles: Object, khmer: Boolean, chips: Boolean, bullets: Boolean, icons: Boolean })
 const { experience, education, projects, awards, skills, langs, refs, hobbies } = useSections(props)
 
 const TITLES = { summary: 'Summary', experience: 'Experience', education: 'Education', projects: 'Projects', awards: 'Awards', skills: 'Skills', languages: 'Languages', references: 'References', interests: 'Interests' }
 const KHMER = { summary: 'អំពីខ្ញុំ', experience: 'បទពិសោធន៍ការងារ', education: 'ការអប់រំ', projects: 'គម្រោង', awards: 'ពានរង្វាន់', skills: 'ជំនាញ', languages: 'ភាសា', references: 'អ្នកធានា', interests: 'ចំណូលចិត្ត' }
+const ICONS = { summary: 'user', experience: 'work', education: 'school', projects: 'code', awards: 'award', skills: 'star', languages: 'translate', references: 'people', interests: 'heart' }
 
 const entries = {
   experience: () => experience.value.map(e => ({ title: e.role || e.company, sub: e.role ? e.company : '', when: range(e), details: e.details })),
@@ -23,6 +25,12 @@ const text = {
   skills: () => skills.value.map(s => s.name).join(', '),
   interests: () => hobbies.value.join(', '),
 }
+// Short lists that can be shown as bullet points
+const BULLETS = {
+  skills: () => skills.value.map(s => s.name),
+  languages: () => langs.value.map(l => join([l.name, l.level], ' – ')),
+  interests: () => hobbies.value,
+}
 const sections = computed(() => props.show
   .map(key => ({ key, items: entries[key]?.() || [], text: text[key]?.() || '' }))
   .filter(s => s.items.length || s.text.trim()))
@@ -30,11 +38,12 @@ const sections = computed(() => props.show
 
 <template>
   <section v-for="s in sections" :key="s.key" :class="['rs', `rs-${s.key}`]">
-    <h3><span v-if="khmer" class="km" lang="km">{{ KHMER[s.key] }}</span><span>{{ titles?.[s.key] || TITLES[s.key] }}</span></h3>
+    <h3><Icon v-if="icons" :name="ICONS[s.key]" size="20" /><span v-if="khmer" class="km" lang="km">{{ KHMER[s.key] }}</span><span>{{ titles?.[s.key] || TITLES[s.key] }}</span></h3>
     <div class="rs-body">
       <ul v-if="chips && s.key === 'skills'" class="rs-chips"><li v-for="(k, i) in skills" :key="i">{{ k.name }}</li></ul>
+      <ul v-else-if="bullets && BULLETS[s.key]" class="rs-bullets"><li v-for="(t, i) in BULLETS[s.key]()" :key="i">{{ t }}</li></ul>
       <p v-else-if="s.text"><LinkText :text="s.text" /></p>
-      <div v-for="(e, i) in s.items" :key="i" class="rs-item">
+      <div v-for="(e, i) in bullets && BULLETS[s.key] ? [] : s.items" :key="i" class="rs-item">
         <div class="rs-top"><b>{{ e.title }}</b><span v-if="e.when" class="rs-when">{{ e.when }}</span></div>
         <div v-if="e.sub?.length" class="rs-sub"><LinkText :text="e.sub" /></div>
         <template v-if="e.plain"><div v-for="(l, j) in e.list || lines(e.details)" :key="j" class="rs-line"><LinkText :text="l.text || l" :as="l.as" /></div></template>

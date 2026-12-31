@@ -7,12 +7,14 @@ import AmberTemplate from './components/templates/AmberTemplate.vue'
 import EditorialTemplate from './components/templates/EditorialTemplate.vue'
 import PhnomTemplate from './components/templates/PhnomTemplate.vue'
 import MidnightTemplate from './components/templates/MidnightTemplate.vue'
+import RibbonTemplate from './components/templates/RibbonTemplate.vue'
 
 export const templates = {
   Elegant: ElegantTemplate,
   Halo: HaloTemplate,
   Phnom: PhnomTemplate,
   Corporate: CorporateTemplate,
+  Ribbon: RibbonTemplate,
   Outline: OutlineTemplate,
   Midnight: MidnightTemplate,
   Editorial: EditorialTemplate,
@@ -25,6 +27,7 @@ export const templateInfo = {
   Halo: 'Yellow circle behind the name, with a grey side column.',
   Phnom: 'Clean single column with Khmer and English headings.',
   Corporate: 'Deep navy sidebar, pill headers, and dot ratings.',
+  Ribbon: 'Navy sidebar with a round photo and folded blue ribbons.',
   Outline: 'Black and white, with rounded boxes and skill pills.',
   Midnight: 'Dark page with gold accents. Best sent as a PDF.',
   Editorial: 'A large opening paragraph, like a magazine page.',
