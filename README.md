@@ -44,7 +44,7 @@
 |---|---|
 | Edit on the left and watch your A4 resume update in real time, with zoom controls and clean print-to-PDF output. | Styled with **Noto Sans Khmer** alongside modern display typography so Khmer and English text render cleanly together. |
 | **Cloud Sync + Local Fallback** | **Resume Dashboard & Strength Score** |
-| Sync resumes automatically with Firebase Auth & Firestore when signed in, or work offline using `localStorage`. | Manage multiple resumes, duplicate drafts, upload profile photos, and track completeness with a live strength meter. |
+| Sync resumes automatically with Firebase Auth & Firestore when signed in, or work offline using `localStorage`. | Manage multiple resumes, duplicate drafts, upload profile photos, attach degrees and certificates as extra pages, and track completeness with a live strength meter. |
 
 <a id="quick-start"></a>
 
