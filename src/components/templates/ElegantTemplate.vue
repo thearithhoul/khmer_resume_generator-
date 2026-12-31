@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import Icon from '../Icon.vue'
 import { lines, range, initials, commaList, filled, nameParts } from './shared'
+import LinkText from './LinkText.vue'
 
 const props = defineProps({ resume: Object })
 const name = computed(() => nameParts(props.resume.fullName))
@@ -21,16 +22,16 @@ const hobbies = computed(() => commaList(props.resume.hobbies))
 
       <section v-if="resume.summary">
         <h3>About Me</h3>
-        <p class="summary">{{ resume.summary }}</p>
+        <p class="summary"><LinkText :text="resume.summary" /></p>
       </section>
 
       <section v-if="resume.phone || resume.email || resume.address || resume.website">
         <h3>Contact</h3>
         <ul class="contact">
-          <li v-if="resume.phone"><span class="badge"><Icon name="phone" size="12" /></span><span>{{ resume.phone }}</span></li>
-          <li v-if="resume.email"><span class="badge"><Icon name="mail" size="12" /></span><span>{{ resume.email }}</span></li>
+          <li v-if="resume.phone"><span class="badge"><Icon name="phone" size="12" /></span><span><LinkText :text="resume.phone" as="phone" /></span></li>
+          <li v-if="resume.email"><span class="badge"><Icon name="mail" size="12" /></span><span><LinkText :text="resume.email" /></span></li>
           <li v-if="resume.address"><span class="badge"><Icon name="pin" size="12" /></span><span>{{ resume.address }}</span></li>
-          <li v-if="resume.website"><span class="badge"><Icon name="globe" size="12" /></span><span>{{ resume.website }}</span></li>
+          <li v-if="resume.website"><span class="badge"><Icon name="globe" size="12" /></span><span><LinkText :text="resume.website" as="url" /></span></li>
         </ul>
       </section>
 
@@ -57,7 +58,7 @@ const hobbies = computed(() => commaList(props.resume.hobbies))
           <div class="item-title">{{ e.role }}</div>
           <div class="item-sub">{{ [e.company, range(e)].filter(Boolean).join(' | ') }}</div>
           <ul v-if="lines(e.details).length" class="dashes">
-            <li v-for="(l, j) in lines(e.details)" :key="j">- {{ l }}</li>
+            <li v-for="(l, j) in lines(e.details)" :key="j">- <LinkText :text="l" /></li>
           </ul>
         </div>
       </section>
@@ -66,9 +67,9 @@ const hobbies = computed(() => commaList(props.resume.hobbies))
         <h3>Personal Projects</h3>
         <div v-for="(p, i) in projects" :key="i" class="item">
           <div class="item-title">{{ p.name }}</div>
-          <div v-if="p.tech || p.status || p.link" class="item-sub">{{ [p.tech, p.status, p.link].filter(Boolean).join(' | ') }}</div>
+          <div v-if="p.tech || p.status || p.link" class="item-sub"><LinkText :text="[p.tech, p.status, { text: p.link, as: 'url' }]" sep=" | " /></div>
           <ul v-if="lines(p.details).length" class="dashes">
-            <li v-for="(l, j) in lines(p.details)" :key="j">- {{ l }}</li>
+            <li v-for="(l, j) in lines(p.details)" :key="j">- <LinkText :text="l" /></li>
           </ul>
         </div>
       </section>
@@ -78,7 +79,7 @@ const hobbies = computed(() => commaList(props.resume.hobbies))
         <div v-for="(e, i) in resume.education" :key="i" class="item">
           <div class="item-title">{{ e.school }}</div>
           <div class="item-sub">{{ [e.degree, range(e)].filter(Boolean).join(' | ') }}</div>
-          <p v-if="e.details" class="edu-det">{{ e.details }}</p>
+          <p v-if="e.details" class="edu-det"><LinkText :text="e.details" /></p>
         </div>
       </section>
 

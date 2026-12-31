@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { lines, range, initials, filled, nameParts } from './shared'
+import LinkText from './LinkText.vue'
 
 const props = defineProps({ resume: Object })
 const name = computed(() => nameParts(props.resume.fullName))
@@ -12,10 +13,10 @@ const skills = computed(() => filled(props.resume.skills, 'name'))
 const langs = computed(() => filled(props.resume.languages, 'name'))
 const projects = computed(() => filled(props.resume.projects, 'name'))
 const contactItems = computed(() => [
-  props.resume.phone && `P: ${props.resume.phone}`,
-  props.resume.email && `E: ${props.resume.email}`,
-  props.resume.website && `W: ${props.resume.website}`,
-  props.resume.address && `A: ${props.resume.address}`,
+  props.resume.phone && { label: 'P', text: props.resume.phone, as: 'phone' },
+  props.resume.email && { label: 'E', text: props.resume.email },
+  props.resume.website && { label: 'W', text: props.resume.website, as: 'url' },
+  props.resume.address && { label: 'A', text: props.resume.address },
 ].filter(Boolean))
 </script>
 
@@ -43,7 +44,7 @@ const contactItems = computed(() => [
     <div v-if="contactItems.length" class="strip">
       <template v-for="(c, i) in contactItems" :key="i">
         <span v-if="i" class="sep">||</span>
-        <span>{{ c }}</span>
+        <span>{{ c.label }}: <LinkText :text="c.text" :as="c.as" /></span>
       </template>
     </div>
 
@@ -55,7 +56,7 @@ const contactItems = computed(() => [
             <span class="tag">{{ range(e) || '—' }}</span>
             <b>{{ e.degree }}</b>
             <div class="muted">{{ e.school }}</div>
-            <div v-if="e.details" class="muted">{{ e.details }}</div>
+            <div v-if="e.details" class="muted"><LinkText :text="e.details" /></div>
           </div>
         </section>
 
@@ -81,7 +82,7 @@ const contactItems = computed(() => [
       <main>
         <section v-if="resume.summary" class="about">
           <h3>About Me</h3>
-          <p>{{ resume.summary }}</p>
+          <p><LinkText :text="resume.summary" /></p>
         </section>
 
         <section v-if="resume.experience.length">
@@ -91,7 +92,7 @@ const contactItems = computed(() => [
             <b>{{ e.role }}</b>
             <div class="co">{{ e.company }}</div>
             <ul v-if="lines(e.details).length" class="bullets">
-              <li v-for="(l, j) in lines(e.details)" :key="j">{{ l }}</li>
+              <li v-for="(l, j) in lines(e.details)" :key="j"><LinkText :text="l" /></li>
             </ul>
           </div>
         </section>
@@ -100,9 +101,9 @@ const contactItems = computed(() => [
           <div v-for="(p, i) in projects" :key="i" class="exp">
             <span class="tag">{{ p.status || 'Project' }}</span>
             <b>{{ p.name }}</b>
-            <div v-if="p.tech || p.link" class="co">{{ [p.tech, p.link].filter(Boolean).join(' · ') }}</div>
+            <div v-if="p.tech || p.link" class="co"><LinkText :text="[p.tech, { text: p.link, as: 'url' }]" /></div>
             <ul v-if="lines(p.details).length" class="bullets">
-              <li v-for="(l, j) in lines(p.details)" :key="j">{{ l }}</li>
+              <li v-for="(l, j) in lines(p.details)" :key="j"><LinkText :text="l" /></li>
             </ul>
           </div>
         </section>

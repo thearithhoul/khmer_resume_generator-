@@ -3,6 +3,7 @@
 import Icon from '../Icon.vue'
 import ResumeSections from './ResumeSections.vue'
 import { useSections } from './shared'
+import LinkText from './LinkText.vue'
 
 const props = defineProps({ resume: Object })
 const { contact } = useSections(props)
@@ -15,7 +16,7 @@ const { contact } = useSections(props)
       <div>
         <h1>{{ resume.fullName }}</h1>
         <p class="role">{{ resume.title }}</p>
-        <ul class="contact"><li v-for="c in contact" :key="c.icon"><Icon :name="c.icon" size="12" /><span>{{ c.text }}</span></li></ul>
+        <ul class="contact"><li v-for="c in contact" :key="c.icon"><Icon :name="c.icon" size="12" /><span><LinkText :text="c.text" :as="c.as" /></span></li></ul>
       </div>
     </header>
     <div class="boxes">
