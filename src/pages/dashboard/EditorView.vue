@@ -8,6 +8,7 @@ import CountUp from '../../components/CountUp.vue'
 import Icon from '../../components/Icon.vue'
 import TemplatePicker from '../../components/TemplatePicker.vue'
 import ResumeForm from '../../components/ResumeForm.vue'
+import AttachmentPages from '../../components/AttachmentPages.vue'
 
 const props = defineProps({ id: String })
 const resume = computed(() => getResume(props.id))
@@ -106,6 +107,7 @@ onBeforeUnmount(() => ro?.disconnect())
 
       <div ref="previewEl" class="fit">
         <div class="paper enter" :style="{ zoom, '--i': 3 }"><Transition name="tpl" mode="out-in"><component :is="current" :key="resume.template" :resume="resume.data" /></Transition></div>
+        <AttachmentPages :attachments="resume.data.attachments" :zoom="zoom" />
       </div>
     </section>
   </div>

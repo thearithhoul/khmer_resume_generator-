@@ -1,6 +1,7 @@
 <script setup>
-import { reactive } from 'vue'
+import { reactive, ref } from 'vue'
 import { sample } from '../store'
+import { toAttachment, IMAGE_TYPES, MAX_ATTACHMENTS, MAX_UPLOAD_MB } from '../image'
 import Icon from './Icon.vue'
 import Collapse from './Collapse.vue'
 
@@ -17,6 +18,7 @@ const open = reactive({
   awards: false,
   references: false,
   hobbies: false,
+  attachments: false,
 })
 const toggle = key => { open[key] = !open[key] }
 
@@ -39,6 +41,33 @@ function onPhoto(e) {
   }
   img.src = URL.createObjectURL(file)
   e.target.value = ''
+}
+
+// Degrees, certificates, etc. Each image becomes its own page after the resume.
+const attachErrors = ref([])
+const attaching = ref(false)
+async function onAttach(e) {
+  const files = [...e.target.files]
+  e.target.value = ''
+  attachErrors.value = []
+  attaching.value = true
+  for (const file of files) {
+    if (props.resume.attachments.length >= MAX_ATTACHMENTS) {
+      attachErrors.value.push(`You can attach up to ${MAX_ATTACHMENTS} images.`)
+      break
+    }
+    try {
+      const src = await toAttachment(file)
+      props.resume.attachments.push({ name: file.name, src })
+    } catch (err) {
+      attachErrors.value.push(err.message)
+    }
+  }
+  attaching.value = false
+}
+function removeAttachment(i) {
+  attachErrors.value = []
+  del('attachments', i)
 }
 </script>
 
@@ -241,6 +270,27 @@ function onPhoto(e) {
       </div></Collapse>
     </div>
 
+    <!-- Attachments -->
+    <div class="sec">
+      <button type="button" class="sec-head" @click="toggle('attachments')">
+        <span class="sec-title"><Icon name="clip" size="15" /> Attachments <em :key="resume.attachments.length" class="pop">{{ resume.attachments.length }}</em></span>
+        <Icon name="chevron" size="16" class="chev" :class="{ open: open.attachments }" />
+      </button>
+      <Collapse><div v-show="open.attachments" class="sec-body">
+        <p class="hint">Degrees, certificates, etc. Each image gets its own page after your resume. JPG, PNG or WebP, up to {{ MAX_UPLOAD_MB }} MB each, {{ MAX_ATTACHMENTS }} images at most.</p>
+        <div v-for="(a, i) in resume.attachments" :key="i" class="row inline">
+          <img :src="a.src" alt="" class="attach-thumb" />
+          <span class="attach-name" :title="a.name">{{ a.name }}</span>
+          <button type="button" class="x" @click="removeAttachment(i)" :aria-label="`Remove ${a.name}`">✕</button>
+        </div>
+        <p v-for="msg in attachErrors" :key="msg" class="attach-error" role="alert">{{ msg }}</p>
+        <button v-if="resume.attachments.length < MAX_ATTACHMENTS" type="button" class="add-btn" :disabled="attaching" @click="$refs.attachInput.click()">
+          <Icon name="plus" size="14" /> {{ attaching ? 'Adding…' : 'Add images' }}
+        </button>
+        <input ref="attachInput" type="file" :accept="IMAGE_TYPES.join(',')" multiple hidden @change="onAttach" />
+      </div></Collapse>
+    </div>
+
     <div class="form-foot">
       <button type="button" class="sample-btn" @click="fillSample">Reset to sample data</button>
     </div>
@@ -354,6 +404,10 @@ function onPhoto(e) {
   padding: 8px;
 }
 .add-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+.hint { margin: 0 0 12px; font-size: 12px; line-height: 1.5; color: var(--text-muted); }
+.attach-thumb { width: 40px; height: 52px; flex-shrink: 0; object-fit: cover; background: #fff; border-radius: 4px; }
+.attach-name { flex: 1; min-width: 0; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.attach-error { margin: 0 0 10px; font-size: 12px; color: var(--danger); overflow-wrap: anywhere; }
 small { font-weight: 400; color: var(--text-dim); }
 
 .form-foot { padding: 8px 2px 16px; text-align: center; }

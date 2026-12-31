@@ -47,7 +47,7 @@ export const blank = () => ({
   fullName: '', title: '', photo: '', email: '', phone: '', address: '', website: '', summary: '',
   experience: [{ company: '', role: '', start: '', end: '', details: '' }],
   education: [{ school: '', degree: '', start: '', end: '', details: '' }],
-  skills: [], languages: [], awards: [], projects: [], references: [], hobbies: '',
+  skills: [], languages: [], awards: [], projects: [], references: [], hobbies: '', attachments: [],
 })
 
 function normalize(d) {
@@ -83,7 +83,13 @@ function loadLocal() {
 function saveLocal() {
   try {
     localStorage.setItem(KEY, JSON.stringify(resumes))
-  } catch {}
+    syncStatus.value = 'saved'
+    syncError.value = ''
+  } catch (err) {
+    console.error('Local save failed:', err)
+    syncStatus.value = 'error'
+    syncError.value = 'Your changes are not saved: this browser’s storage is full. Remove an attachment or an old resume.'
+  }
 }
 
 export const resumes = reactive([])
@@ -142,7 +148,6 @@ export function saveResume(r) {
   if (!r) return
   if (!isCloud()) {
     saveLocal()
-    syncStatus.value = 'saved'
     return
   }
   syncStatus.value = 'saving'
