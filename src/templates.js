@@ -11,6 +11,7 @@ import RibbonTemplate from './components/templates/RibbonTemplate.vue'
 import SageTemplate from './components/templates/SageTemplate.vue'
 import SandTemplate from './components/templates/SandTemplate.vue'
 import HarborTemplate from './components/templates/HarborTemplate.vue'
+import GraphiteTemplate from './components/templates/GraphiteTemplate.vue'
 
 export const templates = {
   Elegant: ElegantTemplate,
@@ -25,6 +26,7 @@ export const templates = {
   Editorial: EditorialTemplate,
   Harbor: HarborTemplate,
   Amber: AmberTemplate,
+  Graphite: GraphiteTemplate,
   Professional: ProfessionalTemplate,
 }
 
@@ -41,6 +43,7 @@ export const templateInfo = {
   Editorial: 'A large opening paragraph, like a magazine page.',
   Harbor: 'Navy column, bold two-line name, and a dotted timeline.',
   Amber: 'Tall condensed name beside an amber photo strip.',
+  Graphite: 'Dark column with a large round photo cut into the top.',
   Professional: 'Diagonal accent header with a vertical timeline.',
 }
 

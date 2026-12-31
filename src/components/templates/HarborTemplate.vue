@@ -2,17 +2,12 @@
 import { computed } from 'vue'
 import Icon from '../Icon.vue'
 import ResumeSections from './ResumeSections.vue'
-import { initials, isKhmer, join, nameParts, useSections } from './shared'
+import { fitName, initials, isKhmer, join, nameParts, useSections } from './shared'
 import LinkText from './LinkText.vue'
 
 const props = defineProps({ resume: Object })
 const { contact, refs } = useSections(props)
 const name = computed(() => nameParts(props.resume.fullName).filter(Boolean))
-// Shrink the name when its longest word would not fit on one line
-const nameSize = computed(() => {
-  const longest = Math.max(1, ...(props.resume.fullName || '').split(/[\s-]+/).filter(w => !isKhmer(w)).map(w => w.length))
-  return `${Math.max(24, Math.min(50, 540 / longest))}px`
-})
 </script>
 
 <template>
@@ -29,7 +24,7 @@ const nameSize = computed(() => {
     </aside>
     <main>
       <header>
-        <h1 :style="{ fontSize: nameSize }"><span v-for="(n, i) in name" :key="i">{{ n }} </span></h1>
+        <h1 :style="{ fontSize: fitName(resume.fullName, 50, 540) }"><span v-for="(n, i) in name" :key="i">{{ n }} </span></h1>
         <p class="role" :class="{ tight: isKhmer(resume.title) }">{{ resume.title }}</p>
       </header>
       <ResumeSections :resume="resume" :show="['summary', 'experience', 'projects', 'awards']" :titles="{ summary: 'About Me' }" icons />
