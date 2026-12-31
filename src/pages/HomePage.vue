@@ -35,9 +35,9 @@ const features = [
       <div v-reveal class="compare-copy">
         <h2>From plain notes to a finished page</h2>
         <p>Both sides hold the same details. Drag the handle to see what a template does with them.</p>
-        <button type="button" class="btn primary" @click="startDraft('Angkor', sample())">Use this template</button>
+        <button type="button" class="btn primary" @click="startDraft('Corporate', sample())">Use this template</button>
       </div>
-      <BeforeAfter v-reveal="100" :resume="resume" template="Angkor" />
+      <BeforeAfter v-reveal="100" :resume="resume" template="Corporate" />
     </section>
 
     <section class="section">
