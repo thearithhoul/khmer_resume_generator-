@@ -9,6 +9,7 @@ import PhnomTemplate from './components/templates/PhnomTemplate.vue'
 import MidnightTemplate from './components/templates/MidnightTemplate.vue'
 import RibbonTemplate from './components/templates/RibbonTemplate.vue'
 import SageTemplate from './components/templates/SageTemplate.vue'
+import SandTemplate from './components/templates/SandTemplate.vue'
 
 export const templates = {
   Elegant: ElegantTemplate,
@@ -19,6 +20,7 @@ export const templates = {
   Outline: OutlineTemplate,
   Sage: SageTemplate,
   Midnight: MidnightTemplate,
+  Sand: SandTemplate,
   Editorial: EditorialTemplate,
   Amber: AmberTemplate,
   Professional: ProfessionalTemplate,
@@ -33,6 +35,7 @@ export const templateInfo = {
   Outline: 'Black and white, with rounded boxes and skill pills.',
   Sage: 'Sage green header with a large round photo and grey side column.',
   Midnight: 'Dark page with gold accents. Best sent as a PDF.',
+  Sand: 'Warm beige column with a framed photo and a centered name.',
   Editorial: 'A large opening paragraph, like a magazine page.',
   Amber: 'Tall condensed name beside an amber photo strip.',
   Professional: 'Diagonal accent header with a vertical timeline.',
